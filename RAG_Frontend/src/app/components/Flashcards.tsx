@@ -1,3 +1,6 @@
+import { notify } from "../services/notifications";
+import { useNotificationState } from "../hooks/useNotificationState";
+import { DocumentScope } from "./WorkspaceShell";
 import { ExportResults } from "./ExportResults";
 import {
   AlertTriangle,
@@ -23,24 +26,23 @@ import {
   generateFlashcards
 } from "../services/api";
 import { useApp } from "../context/AppContext";
-import { trackFlashcardSession } from "../services/activityTracker";
 import { CitationLink } from "./CitationLink";
 
 type Status = "unseen" | "know" | "review";
 type Stage = "config" | "study" | "results";
 
-export function Flashcards() {
-  const { selectedDoc, setSelectedDoc, documentsList, refreshStats } = useApp();
-  const [stage, setStage] = useState<Stage>("config");
+export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
+  const { workspaceId, selectedDocumentIds, selectedDoc, setSelectedDoc, documentsList, refreshStats } = useApp();
+  const [stage, setStage] = useState<Stage>(savedSet ? "study" : "config");
   const [numCards, setNumCards] = useState(8);
   const [loading, setLoading] = useState(false);
-  const [flashcardSet, setFlashcardSet] = useState<FlashcardSet | null>(null);
-  const [statuses, setStatuses] = useState<Status[]>([]);
+  const [flashcardSet, setFlashcardSet] = useState<FlashcardSet | null>(savedSet || null);
+  const [statuses, setStatuses] = useState<Status[]>(savedSet ? new Array(savedSet.cards.length).fill("unseen") : []);
   const [current, setCurrent] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [shuffled, setShuffled] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useNotificationState<string | null>(null);
 
   const cards = flashcardSet?.cards || [];
 
@@ -51,10 +53,12 @@ export function Flashcards() {
 
     try {
       const result = await generateFlashcards({
-        document: selectedDoc !== "Tất cả tài liệu" ? selectedDoc : undefined,
+        workspace_id: workspaceId,
+        document_ids: selectedDocumentIds.length ? selectedDocumentIds : undefined,
         count: numCards,
       });
       setFlashcardSet(result);
+      notify.success("Đã tạo bộ flashcard.");
       setStatuses(new Array(result.cards.length).fill("unseen"));
       setCurrent(0);
       setFlipped(false);
@@ -90,6 +94,7 @@ export function Flashcards() {
         setError(null);
         try {
           await completeFlashcardSession(flashcardSet.id);
+          notify.success("Đã lưu phiên ôn tập.");
         } catch (err) {
           setError(err instanceof Error ? err.message : "Không lưu được phiên học.");
           return;
@@ -98,10 +103,6 @@ export function Flashcards() {
         }
       }
       // Track completed session
-      trackFlashcardSession(
-        cards.length,
-        selectedDoc !== "Tất cả tài liệu" ? selectedDoc : undefined,
-      );
       refreshStats();
       setStage("results");
     }
@@ -126,8 +127,8 @@ export function Flashcards() {
   const progress = statuses.filter((s) => s !== "unseen").length;
 
   const topicColors: Record<string, { bg: string; color: string }> = {
-    Thuật: { bg: "#ede9fe", color: "#6366f1" },
-    "Cấu trúc": { bg: "#cffafe", color: "#06b6d4" },
+    Thuật: { bg: "var(--muted)", color: "var(--primary)" },
+    "Cấu trúc": { bg: "var(--muted)", color: "var(--muted-foreground)" },
     "Machine Learning": { bg: "#d1fae5", color: "#10b981" },
     Python: { bg: "#fef3c7", color: "#f59e0b" },
     "Hệ điều": { bg: "#fee2e2", color: "#ef4444" },
@@ -136,34 +137,14 @@ export function Flashcards() {
   if (stage === "config") {
     return (
       <div className="p-6 max-w-xl mx-auto pt-12">
-        {error && (
-          <div
-            className="rounded-2xl px-4 py-3 flex items-center gap-3 mb-6"
-            style={{ background: "#fee2e2", border: "1px solid #fca5a5" }}
-          >
-            <AlertTriangle size={18} color="#ef4444" />
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: "#7f1d1d" }}>
-                Error
-              </div>
-              <div style={{ fontSize: 12, color: "#991b1b" }}>{error}</div>
-            </div>
-            <button
-              onClick={() => setError(null)}
-              className="ml-auto"
-              style={{ color: "#7f1d1d" }}
-            >
-              ×
-            </button>
-          </div>
-        )}
+
 
         <div className="text-center mb-8">
           <div
             className="flex items-center justify-center mx-auto mb-4 rounded-2xl"
-            style={{ width: 64, height: 64, background: "#ede9fe" }}
+            style={{ width: 64, height: 64, background: "var(--muted)" }}
           >
-            <CreditCard size={28} color="#6366f1" />
+            <CreditCard size={28} color="var(--primary)" />
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 700, color: "var(--foreground)", marginBottom: 8 }}>Tạo Flashcard</h2>
           <p style={{ fontSize: 14, color: "var(--muted-foreground)" }}>Ôn tập chủ động với flashcard được tạo từ tài liệu</p>
@@ -172,26 +153,15 @@ export function Flashcards() {
         <div className="space-y-4">
           <div className="rounded-2xl p-5" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
             <label style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)", display: "block", marginBottom: 12 }}>Tài liệu nguồn</label>
-            <select
-              value={selectedDoc}
-              onChange={(e) => setSelectedDoc(e.target.value)}
-              className="w-full bg-[#f8fafc] dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-2 text-xs outline-none"
-            >
-              <option value="Tất cả tài liệu">📑Tất cả tài liệu</option>
-              {documentsList.map((doc) => (
-                <option key={doc.document_id} value={doc.filename}>
-                  📄 {doc.filename.replace(".pdf", "")}
-                </option>
-              ))}
-            </select>
+            <DocumentScope />
           </div>
 
           <div className="rounded-2xl p-5" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
             <div className="flex items-center justify-between mb-3">
               <label style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)" }}>Số thẻ</label>
-              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "#6366f1", background: "#ede9fe" }}>{numCards}</span>
+              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary)", background: "var(--muted)" }}>{numCards}</span>
             </div>
-            <input type="range" min={5} max={30} value={numCards} onChange={(e) => setNumCards(Number(e.target.value))} className="w-full" style={{ accentColor: "#6366f1" }} />
+            <input type="range" min={5} max={30} value={numCards} onChange={(e) => setNumCards(Number(e.target.value))} className="w-full" style={{ accentColor: "var(--primary)" }} />
             <div className="flex justify-between mt-1">
               <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>5</span>
               <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>30</span>
@@ -215,11 +185,11 @@ export function Flashcards() {
   if (stage === "study") {
     const card = cards[current];
     if (!card) return null;
-    const topic = topicColors[card.topic] ?? { bg: "#ede9fe", color: "#6366f1" };
+    const topic = topicColors[card.topic] ?? { bg: "var(--muted)", color: "var(--primary)" };
 
     return (
       <div className="p-6 flex flex-col items-center" style={{ minHeight: "calc(100vh - 60px)" }}>
-        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
+
         {/* Stats bar */}
         <div className="flex items-center gap-6 mb-6 w-full max-w-xl">
           <div className="flex items-center gap-1.5">
@@ -264,7 +234,7 @@ export function Flashcards() {
                 </div>
               )}
               {!flipped && (
-                <div className="absolute bottom-4 flex items-center gap-1.5" style={{ color: "#94a3b8", fontSize: 12 }}>
+                <div className="absolute bottom-4 flex items-center gap-1.5" style={{ color: "var(--muted-foreground)", fontSize: 12 }}>
                   <RotateCcw size={12} /> Click để lật thẻ
                 </div>
               )}
@@ -272,7 +242,7 @@ export function Flashcards() {
             {/* Back */}
             <div
               className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-8"
-              style={{ background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)", backfaceVisibility: "hidden", transform: "rotateY(180deg)", boxShadow: "0 8px 32px rgba(99,102,241,0.3)" }}
+              style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)", backfaceVisibility: "hidden", transform: "rotateY(180deg)", boxShadow: "0 8px 32px rgba(0,0,0,0.15)" }}
             >
               <BookOpen size={20} color="rgba(255,255,255,0.6)" style={{ marginBottom: 16 }} />
               <p style={{ fontSize: 15, color: "#fff", textAlign: "center", lineHeight: 1.7 }}>{card.back}</p>
@@ -319,7 +289,7 @@ export function Flashcards() {
               className="rounded-full transition-all"
               style={{
                 width: 8, height: 8,
-                background: statuses[i] === "know" ? "#10b981" : statuses[i] === "review" ? "#ef4444" : i === current ? "#6366f1" : "var(--border)",
+                background: statuses[i] === "know" ? "#10b981" : statuses[i] === "review" ? "#ef4444" : i === current ? "var(--primary)" : "var(--border)",
               }}
             />
           ))}
@@ -332,7 +302,7 @@ export function Flashcards() {
   const masteredPct = Math.round((knowCount / cards.length) * 100);
   return (
     <div className="p-6 max-w-xl mx-auto pt-8">
-      <div className="rounded-2xl p-8 text-center mb-6" style={{ background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)" }}>
+      <div className="rounded-2xl p-8 text-center mb-6" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)" }}>
         <Trophy size={40} color="#fbbf24" style={{ margin: "0 auto 16px" }} />
         <div style={{ fontSize: 48, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{masteredPct}%</div>
         <div style={{ fontSize: 16, color: "rgba(255,255,255,0.8)", marginTop: 8 }}>Đã nắm vững</div>
@@ -356,8 +326,8 @@ export function Flashcards() {
       )}
 
       <div className="flex gap-3">
-        <button onClick={() => { setStage("config"); }} className="flex-1 flex items-center justify-center gap-2 rounded-xl py-3 transition-colors" style={{ background: "var(--muted)", fontSize: 14, fontWeight: 500, color: "var(--foreground)", border: "1px solid var(--border)" }}>
-          <RefreshCw size={15} /> Tạo mới
+        <button onClick={() => { if (savedSet) { setFlashcardSet(savedSet); setStatuses(new Array(savedSet.cards.length).fill("unseen")); setCurrent(0); setFlipped(false); } setStage(savedSet ? "study" : "config"); }} className="flex-1 flex items-center justify-center gap-2 rounded-xl py-3 transition-colors" style={{ background: "var(--muted)", fontSize: 14, fontWeight: 500, color: "var(--foreground)", border: "1px solid var(--border)" }}>
+          <RefreshCw size={15} /> {savedSet ? "Ôn lại bộ thẻ" : "Tạo mới"}
         </button>
         {reviewCount > 0 && (
           <button

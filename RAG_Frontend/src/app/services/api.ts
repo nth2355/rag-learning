@@ -1,6 +1,7 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export interface Citation {
+  deleted?: boolean;
   document_id?: string | null;
   source_index: number;
   source_marker: string;
@@ -11,6 +12,8 @@ export interface Citation {
 }
 
 export interface RagAnswer {
+  conversation_id?: number;
+  message_id?: number;
   question: string;
   answer: string;
   citations: Citation[];
@@ -59,6 +62,7 @@ export interface FlashcardSet {
 }
 
 export interface DocumentInfo {
+  workspaces?: Array<{ id: number; name: string }>;
   status?: "ready" | "indexed" | "processing" | "error" | "deleting";
   created_at?: string | null;
   document_id: string;
@@ -175,8 +179,8 @@ export async function loginUser(
   return response.json();
 }
 
-export async function listDocuments(): Promise<DocumentInfo[]> {
-  const response = await fetchWithTimeout(`${API_BASE_URL}/documents`, {
+export async function listDocuments(workspaceId?: number): Promise<DocumentInfo[]> {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${workspaceId ? `/workspaces/${workspaceId}/documents` : "/documents"}`, {
     method: "GET",
   });
   return response.json();
@@ -190,11 +194,11 @@ export async function getDocumentPdf(documentId: string, download = false): Prom
   return response.blob();
 }
 
-export async function uploadDocument(file: File): Promise<UploadResponse> {
+export async function uploadDocument(file: File, workspaceId?: number): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetchWithTimeout(`${API_BASE_URL}/upload`, {
+  const response = await fetchWithTimeout(`${API_BASE_URL}/upload${workspaceId ? `?workspace_id=${workspaceId}` : ""}`, {
     method: "POST",
     body: formData,
     timeout: 600000,
@@ -213,9 +217,12 @@ export async function deleteDocument(documentId: string): Promise<{ status: stri
 }
 
 export interface AskRequest {
+  conversation_id?: number;
+  workspace_id?: number;
+  document_ids?: number[];
   question: string;
   k?: number;
-  filters?: { filename?: string };
+  filters?: { filename?: string; document_ids?: string[] };
 }
 
 export async function askQuestion(request: AskRequest): Promise<RagAnswer> {
@@ -229,12 +236,14 @@ export async function askQuestion(request: AskRequest): Promise<RagAnswer> {
 }
 
 export interface SummarizeRequest {
+  workspace_id?: number;
+  document_ids?: number[];
   length?: "short" | "medium" | "long";
   focus?: string;
   instructions?: string;
   document?: string;
   query?: string;
-  filters?: { filename?: string };
+  filters?: { filename?: string; document_ids?: string[] };
   k?: number;
 }
 
@@ -251,10 +260,12 @@ export async function summarizeDocument(
 }
 
 export interface QuizRequest {
+  workspace_id?: number;
+  document_ids?: number[];
   difficulty?: "easy" | "medium" | "hard";
   document?: string;
   query?: string;
-  filters?: { filename?: string };
+  filters?: { filename?: string; document_ids?: string[] };
   count?: number;
   k?: number;
 }
@@ -270,9 +281,11 @@ export async function generateQuiz(request: QuizRequest): Promise<QuizSet> {
 }
 
 export interface FlashcardsRequest {
+  workspace_id?: number;
+  document_ids?: number[];
   document?: string;
   query?: string;
-  filters?: { filename?: string };
+  filters?: { filename?: string; document_ids?: string[] };
   count?: number;
   k?: number;
 }
@@ -318,6 +331,9 @@ export interface ActivityEvent {
 }
 
 export interface DashboardStats {
+  totalDocuments?: number;
+  totalWorkspaces?: number;
+  totalConversations?: number;
   totalQuestions: number;
   totalQuizzes: number;
   totalFlashcards: number;
@@ -330,8 +346,8 @@ export interface DashboardStats {
   }>;
 }
 
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const response = await fetchWithTimeout(`${API_BASE_URL}/stats`, {
+export async function getDashboardStats(workspaceId?: number): Promise<DashboardStats> {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${workspaceId ? `/workspaces/${workspaceId}/stats` : "/stats"}`, {
     method: "GET",
   });
   return response.json();
@@ -356,3 +372,46 @@ export async function completeFlashcardSession(setId: number): Promise<{ status:
   const response = await fetchWithTimeout(`${API_BASE_URL}/flashcards/${setId}/complete`, { method: "POST" });
   return response.json();
 }
+
+
+export interface Workspace {
+  id: number; name: string; description: string; document_count: number; activity_count: number;
+  created_at: string; updated_at: string;
+}
+export interface Conversation { id: number; workspace_id: number; title: string; created_at: string; updated_at: string }
+export interface SavedMessage {
+  id: string; role: "user" | "assistant"; content: string; timestamp: string;
+  citations: Citation[]; document_ids: number[];
+}
+export interface Attempt {
+  id: number; completed_at: string; answers: Array<number | null>; correct_count: number;
+  incorrect_count: number; total_questions: number; score: number;
+}
+export interface HistoryEntry<T> {
+  id: number; workspace_id: number | null; created_at: string; document_ids: number[];
+  result: T; attempts?: Attempt[]; completed_at?: string;
+}
+export interface LearningHistory {
+  quizzes: HistoryEntry<QuizSet>[]; summaries: HistoryEntry<Summary>[]; flashcards: HistoryEntry<FlashcardSet>[];
+  chats: Array<{id: number; question: string; answer: string; created_at: string}>;
+}
+export async function workspaceApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+    method, headers: { "Content-Type": "application/json" },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  return response.json();
+}
+export const listWorkspaces = () => workspaceApi<Workspace[]>("/workspaces");
+export const getWorkspace = (id: number) => workspaceApi<Workspace>(`/workspaces/${id}`);
+export const createWorkspace = (name: string, description: string) => workspaceApi<Workspace>("/workspaces", "POST", { name, description });
+export const updateWorkspace = (id: number, name: string, description: string) => workspaceApi<Workspace>(`/workspaces/${id}`, "PATCH", { name, description });
+export const deleteWorkspace = (id: number) => workspaceApi(`/workspaces/${id}`, "DELETE");
+export const attachDocuments = (id: number, ids: number[]) => workspaceApi(`/workspaces/${id}/documents`, "POST", { document_ids: ids });
+export const detachDocument = (id: number, documentId: string) => workspaceApi(`/workspaces/${id}/documents/${documentId}`, "DELETE");
+export const listConversations = (id: number) => workspaceApi<Conversation[]>(`/workspaces/${id}/conversations`);
+export const createConversation = (id: number) => workspaceApi<Conversation>(`/workspaces/${id}/conversations`, "POST", {});
+export const renameConversation = (id: number, title: string) => workspaceApi<Conversation>(`/conversations/${id}`, "PATCH", { title });
+export const deleteConversation = (id: number) => workspaceApi(`/conversations/${id}`, "DELETE");
+export const getMessages = (id: number) => workspaceApi<SavedMessage[]>(`/conversations/${id}/messages`);
+export const getLearningHistory = (id?: number, legacy = false) => workspaceApi<LearningHistory>(id ? `/workspaces/${id}/history` : `/history?legacy=${legacy}`);

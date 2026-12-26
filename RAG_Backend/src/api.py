@@ -26,12 +26,21 @@ from src.auth.dependencies import get_current_user
 from src.database.models import User, Document, ChatHistory, QuizHistory, FlashcardHistory, SummaryHistory
 from sqlalchemy.orm import Session
 from src.auth_api import router as auth_router
+from .workspace_api import router as workspace_router
+from .workspaces import scope_filters, filter_ids, owned_workspace, touch_workspace
+from .database.models import WorkspaceDocument, Workspace
 
-class AskRequest(BaseModel):
-    question: str = Field(min_length=1)
+class ScopedRequest(BaseModel):
+    workspace_id: int | None = Field(default=None, gt=0)
+    document_ids: list[int] | None = Field(default=None, min_length=1, max_length=500)
+
+
+class AskRequest(ScopedRequest):
+    conversation_id: int | None = Field(default=None, gt=0)
+    question: str = Field(min_length=1, max_length=20000)
     k: int | None = Field(default=None, ge=1, le=64)
     filters: MetadataFilter | None = None
-class SummarizeRequest(BaseModel):
+class SummarizeRequest(ScopedRequest):
     length: Literal["short", "medium", "long"] = "medium"
     focus: str = Field(default="Tổng quan", max_length=200)
     instructions: str = Field(default="", max_length=2000)
@@ -40,14 +49,14 @@ class SummarizeRequest(BaseModel):
     filters: MetadataFilter | None = None
     k: int | None = Field(default=None, ge=1, le=64)
 
-class QuizzRequest(BaseModel):
+class QuizzRequest(ScopedRequest):
     difficulty: Literal["easy", "medium", "hard"] = "medium"
     document: str | None = None
     query: str | None = None
     filters: MetadataFilter | None = None
     count: int | None = Field(default=None, ge=1, le=50)
     k: int | None = Field(default=None, ge=1, le=64)
-class FlashcardsRequest(BaseModel):
+class FlashcardsRequest(ScopedRequest):
     document: str | None = None
     query: str | None = None
     filters: MetadataFilter | None = None
@@ -56,7 +65,8 @@ class FlashcardsRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    from .database.migrations import migrate
+    migrate(engine)
     get_qdrant_client()
     if settings.preload_models:
         get_embedding_model()
@@ -82,6 +92,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(workspace_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -115,6 +126,15 @@ def enforce_user_filters(req_filters: MetadataFilter | None, document: str | Non
     f.document_ids = allowed if len(allowed) > 1 else None
     return f
 
+def resolve_request_scope(req, user_id, db):
+    if req.workspace_id is not None:
+        return scope_filters(db, user_id, req.workspace_id, req.document_ids, req.filters, getattr(req, "document", None))
+    filters = req.filters
+    if req.document_ids is not None:
+        filters = filters.model_copy(deep=True) if filters else MetadataFilter()
+        filters.document_ids = [str(i) for i in req.document_ids]
+    return enforce_user_filters(filters, getattr(req, "document", None), user_id, db)
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -129,6 +149,7 @@ def documents(current_user: User = Depends(get_current_user), db: Session = Depe
             filename=d.original_filename,
             source=d.stored_filename,
             status=d.status,
+            workspaces=[{"id": w.id, "name": w.name} for w in db.query(Workspace).join(WorkspaceDocument, WorkspaceDocument.workspace_id == Workspace.id).filter(WorkspaceDocument.document_id == d.id, Workspace.user_id == current_user.id)],
             created_at=d.created_at.isoformat() + "Z" if d.created_at else None,
             size_bytes=(settings.data_dir / d.stored_filename).stat().st_size if (settings.data_dir / d.stored_filename).exists() else None
         )
@@ -138,13 +159,26 @@ def documents(current_user: User = Depends(get_current_user), db: Session = Depe
 @app.post("/upload", response_model=UploadResponse)
 def upload(
     file: UploadFile = File(...),
+    workspace_id: int | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    if workspace_id is not None:
+        owned_workspace(db, current_user.id, workspace_id)
     content = file.file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="PDF vượt giới hạn dung lượng cho phép.")
-    return save_and_ingest_pdf(file.filename or "", content, user_id=current_user.id, db=db)
+    result = save_and_ingest_pdf(file.filename or "", content, user_id=current_user.id, db=db)
+    if workspace_id is not None:
+        owned_workspace(db, current_user.id, workspace_id)
+        existing_association = db.query(WorkspaceDocument).filter_by(
+            workspace_id=workspace_id,
+            document_id=int(result["document_id"]),
+        ).first()
+        if existing_association is None:
+            db.add(WorkspaceDocument(workspace_id=workspace_id, document_id=int(result["document_id"])))
+            db.commit()
+    return result
 
 @app.get("/document-ids/{document_id}/file")
 def document_file(document_id: int, download: bool = False, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -168,15 +202,43 @@ def ask_endpoint(
     db: Session = Depends(get_db)
 ):
     try:
-        req.filters = enforce_user_filters(req.filters, None, current_user.id, db)
+        if req.conversation_id is not None:
+            from .workspaces import owned_conversation
+            conversation = owned_conversation(db, current_user.id, req.conversation_id)
+            if req.workspace_id is not None and req.workspace_id != conversation.workspace_id:
+                raise HTTPException(422, "Hội thoại không thuộc góc học tập hiện tại.")
+            req.workspace_id = conversation.workspace_id
+        req.filters = resolve_request_scope(req, current_user.id, db)
+
+        conversation_history = []
+        if req.conversation_id is not None:
+            from .database.models import Message
+            rows = db.query(Message).filter(
+                Message.conversation_id == req.conversation_id,
+                Message.user_id == current_user.id,
+            ).order_by(Message.id.desc()).limit(12).all()
+            size = 0
+            for row in reversed(rows):
+                content = row.content[:4000]
+                cost = len(content) + len(row.role) + 2
+                if size + cost > 12000:
+                    break
+                conversation_history.append({"role": row.role, "content": content})
+                size += cost
 
         res = answer(
             question=req.question,
             k=req.k,
             filters=req.filters,
+            conversation_history=conversation_history,
         )
 
-        # Save to ChatHistory
+        if req.workspace_id is not None:
+            resolve_request_scope(req, current_user.id, db)
+            from .conversations import persist_answer
+            return persist_answer(db, current_user.id, req, res)
+
+        # Legacy unassigned history remains accessible.
         resolved_doc_id = None
         if req.filters and req.filters.document_id:
             try:
@@ -210,7 +272,7 @@ def summarize_endpoint(
     db: Session = Depends(get_db)
 ):
     try:
-        req.filters = enforce_user_filters(req.filters, req.document, current_user.id, db)
+        req.filters = resolve_request_scope(req, current_user.id, db)
 
         res = summarize_learning(
             document=None,
@@ -230,10 +292,13 @@ def summarize_endpoint(
                 pass
 
         summary_log = SummaryHistory(
+            workspace_id=req.workspace_id, document_ids=filter_ids(req.filters), result_data={**res.model_dump(exclude={"chunks"})},
             user_id=current_user.id,
             document_id=resolved_doc_id,
             summary=res.summary
         )
+        resolve_request_scope(req, current_user.id, db)
+        touch_workspace(db, current_user.id, req.workspace_id)
         db.add(summary_log)
         db.commit()
 
@@ -242,7 +307,6 @@ def summarize_endpoint(
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     except RuntimeError as e:
-        print("SUMMARY ERROR:", e)
         raise HTTPException(
             status_code=503,
             detail=str(e)
@@ -255,7 +319,7 @@ def quiz_endpoint(
     db: Session = Depends(get_db)
 ):
     try:
-        req.filters = enforce_user_filters(req.filters, req.document, current_user.id, db)
+        req.filters = resolve_request_scope(req, current_user.id, db)
 
         res = generate_quiz(
             document=None,
@@ -276,11 +340,14 @@ def quiz_endpoint(
         items_data = [item.model_dump() for item in res.items]
 
         quiz_log = QuizHistory(
+            workspace_id=req.workspace_id, document_ids=filter_ids(req.filters), result_data={**res.model_dump(exclude={"chunks"}), "difficulty": req.difficulty, "topic": req.query},
             user_id=current_user.id,
             document_id=resolved_doc_id,
             quiz_data={"items": items_data},
             score=None
         )
+        resolve_request_scope(req, current_user.id, db)
+        touch_workspace(db, current_user.id, req.workspace_id)
         db.add(quiz_log)
         db.commit()
         db.refresh(quiz_log)
@@ -290,7 +357,6 @@ def quiz_endpoint(
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     except RuntimeError as e:
-        print("QUIZ ERROR:", str(e))
         raise HTTPException(
             status_code=503,
             detail=str(e)
@@ -303,7 +369,7 @@ def flashcards_endpoint(
     db: Session = Depends(get_db)
 ):
     try:
-        req.filters = enforce_user_filters(req.filters, req.document, current_user.id, db)
+        req.filters = resolve_request_scope(req, current_user.id, db)
 
         res = generate_flashcards(
             document=None,
@@ -323,10 +389,13 @@ def flashcards_endpoint(
         cards_data = [card.model_dump() for card in res.cards]
 
         fc_log = FlashcardHistory(
+            workspace_id=req.workspace_id, document_ids=filter_ids(req.filters), result_data={**res.model_dump(exclude={"chunks"})},
             user_id=current_user.id,
             document_id=resolved_doc_id,
             flashcards_data={"cards": cards_data}
         )
+        resolve_request_scope(req, current_user.id, db)
+        touch_workspace(db, current_user.id, req.workspace_id)
         db.add(fc_log)
         db.commit()
         db.refresh(fc_log)
@@ -375,13 +444,13 @@ def submit_quiz_score(quiz_id: int, payload: ScoreSubmit, current_user: User = D
         if answer is not None and not 0 <= answer < len(item["options"]):
             raise HTTPException(status_code=422, detail="Lựa chọn đáp án không hợp lệ.")
     score = sum(a == item["correct_index"] for a, item in zip(payload.answers, items))
-    data = dict(quiz.quiz_data)
-    data.setdefault("completed_at", datetime.utcnow().isoformat() + "Z")
-    data["answers"] = payload.answers
-    quiz.quiz_data = data
-    quiz.score = score
+    from .database.models import QuizAttempt
+    attempt = QuizAttempt(user_id=current_user.id, workspace_id=quiz.workspace_id, quiz_id=quiz.id,
+                          answers=payload.answers, correct_count=score, incorrect_count=len(items)-score, total_questions=len(items))
+    db.add(attempt)
+    touch_workspace(db, current_user.id, quiz.workspace_id)
     db.commit()
-    return {"status": "success", "score": score}
+    return {"status": "success", "score": score, "attempt_id": attempt.id}
 
 @app.post("/flashcards/{set_id}/complete")
 def complete_flashcards(set_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -391,6 +460,7 @@ def complete_flashcards(set_id: int, current_user: User = Depends(get_current_us
     data = dict(session.flashcards_data)
     data.setdefault("completed_at", datetime.utcnow().isoformat() + "Z")
     session.flashcards_data = data
+    touch_workspace(db, current_user.id, session.workspace_id)
     db.commit()
     return {"status": "success"}
 
@@ -398,54 +468,13 @@ from datetime import datetime, timedelta, timezone
 
 @app.get("/stats")
 def get_dashboard_stats(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    vn = timezone(timedelta(hours=7))
-    docs = db.query(Document).filter(Document.user_id == current_user.id).all()
-    doc_map = {d.id: d.original_filename for d in docs}
-    chats = db.query(ChatHistory).filter(ChatHistory.user_id == current_user.id).all()
-    summaries = db.query(SummaryHistory).filter(SummaryHistory.user_id == current_user.id).all()
-    quizzes = db.query(QuizHistory).filter(QuizHistory.user_id == current_user.id, QuizHistory.score.isnot(None)).all()
-    flashcards = db.query(FlashcardHistory).filter(FlashcardHistory.user_id == current_user.id).all()
-    events = []
-    def timestamp(value):
-        if isinstance(value, str):
-            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc)
-    def add(kind, row, detail, when=None, amount=1):
-        event = {
-            "id": f"{kind}-{row.id}", "type": kind,
-            "timestamp": timestamp(when or row.created_at).isoformat().replace("+00:00", "Z"),
-            "detail": detail, "docName": doc_map.get(getattr(row, "document_id", row.id if kind == "upload" else None)),
-        }
-        events.append((event, amount))
-    for d in docs:
-        add("upload", d, f"Upload tài liệu: {d.original_filename}")
-    for c in chats:
-        add("chat", c, f"Chat với AI: {c.question[:40]}")
-    for row in summaries:
-        add("summarize", row, "Tóm tắt tài liệu")
-    for q in quizzes:
-        count = len(q.quiz_data.get("items", []))
-        add("quiz_complete", q, f"Hoàn thành quiz — {q.score}/{count} câu đúng", q.quiz_data.get("completed_at"))
-    total_flashcards = 0
-    for f in flashcards:
-        data = f.flashcards_data
-        if not data.get("completed_at"):
-            continue
-        count = len(data.get("cards", []))
-        total_flashcards += count
-        add("flashcard_session", f, f"Ôn {count} flashcard", data["completed_at"], count)
-    today = datetime.now(vn).date()
-    labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
-    chart = []
-    for offset in range(6, -1, -1):
-        day = today - timedelta(days=offset)
-        entry = {"day": labels[day.weekday()], "questions": 0, "quizzes": 0, "flashcards": 0}
-        for event, amount in events:
-            key = {"chat": "questions", "quiz_complete": "quizzes", "flashcard_session": "flashcards"}.get(event["type"])
-            if key and timestamp(event["timestamp"]).astimezone(vn).date() == day:
-                entry[key] += amount
-        chart.append(entry)
-    recent = sorted((event for event, _ in events), key=lambda e: e["timestamp"], reverse=True)[:30]
-    return {"totalQuestions": len(chats), "totalQuizzes": len(quizzes), "totalFlashcards": total_flashcards, "recentActivity": recent, "chartData": chart}
+    from .history import statistics
+    return statistics(db, current_user.id)
+
+
+@app.post("/conversations/{conversation_id}/messages", response_model=RagAnswer)
+def send_conversation_message(conversation_id: int, req: AskRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if req.conversation_id is not None and req.conversation_id != conversation_id:
+        raise HTTPException(422, "Conversation ID mismatch.")
+    req.conversation_id = conversation_id
+    return ask_endpoint(req, current_user, db)

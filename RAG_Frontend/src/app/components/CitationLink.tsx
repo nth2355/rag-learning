@@ -1,12 +1,13 @@
+import { useNotificationState } from "../hooks/useNotificationState";
 import { useEffect, useRef, useState } from "react";
 import { getDocumentPdf } from "../services/api";
 import { useApp } from "../context/AppContext";
 
-export function CitationLink({ citation }: { citation: { document_id?: string | null; filename: string; page: number; source_marker?: string } }) {
+export function CitationLink({ citation }: { citation: { deleted?: boolean; document_id?: string | null; filename: string; page: number; source_marker?: string } }) {
   const { documentsList } = useApp();
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useNotificationState<string | null>(null);
   const mounted = useRef(true);
   const busy = useRef(false);
   useEffect(() => {
@@ -20,7 +21,7 @@ export function CitationLink({ citation }: { citation: { document_id?: string | 
     return () => { URL.revokeObjectURL(url); window.removeEventListener("keydown", escape); };
   }, [url]);
   const open = async () => {
-    if (busy.current) return;
+    if (busy.current || citation.deleted) return;
     busy.current = true;
     setLoading(true);
     setError(null);
@@ -39,10 +40,10 @@ export function CitationLink({ citation }: { citation: { document_id?: string | 
   };
   const page = Number.isInteger(citation.page) && citation.page > 0 ? citation.page : 1;
   return <>
-    <button type="button" onClick={open} disabled={loading} className="rounded-lg px-2 py-1 text-left text-xs underline" style={{ color: "var(--primary)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
-      {loading ? "Đang mở nguồn..." : `${citation.source_marker ? `[${citation.source_marker}] ` : ""}${citation.filename} · tr.${page}`}
+    <button type="button" onClick={open} disabled={loading || citation.deleted} className="rounded-lg px-2 py-1 text-left text-xs underline" style={{ color: "var(--primary)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
+      {loading ? "Đang mở nguồn..." : `${citation.source_marker ? `[${citation.source_marker}] ` : ""}${citation.filename} · tr.${page}${citation.deleted ? " · Nguồn đã xóa" : ""}`}
     </button>
-    {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
+
     {url && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setUrl(null)}>
       <div role="dialog" aria-modal="true" aria-label={`Nguồn: ${citation.filename}`} className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl" style={{ background: "var(--card)" }} onClick={event => event.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 p-3 text-sm">

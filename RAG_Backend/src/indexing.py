@@ -105,12 +105,25 @@ def save_and_ingest_pdf(filename, file_bytes, user_id: int, db: Session):
         raise HTTPException(status_code=400, detail="Chỉ chấp nhận tệp PDF hợp lệ.")
     if len(file_bytes) > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="Tệp vượt giới hạn dung lượng cho phép.")
-    if db.query(Document).filter(Document.user_id == user_id, Document.original_filename == safe_name).first():
-        raise HTTPException(status_code=409, detail="Tên tài liệu đã tồn tại. Hãy đổi tên hoặc xóa bản cũ trước.")
+    content_hash = hashlib.sha256(file_bytes).hexdigest()
+    existing = db.query(Document).filter(
+        Document.user_id == user_id,
+        Document.status.in_(["ready", "indexed"]),
+        Document.content_hash == content_hash,
+    ).first()
+    if existing:
+        clear_learning_caches()
+        return {"filename": existing.original_filename, "chunk_indexed": 0, "document_id": str(existing.id)}
     stored_filename = f"{user_id}_{uuid.uuid4().hex}.pdf"
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     dest = settings.data_dir / stored_filename
-    db_doc = Document(user_id=user_id, original_filename=safe_name, stored_filename=stored_filename, status="processing")
+    db_doc = Document(
+        user_id=user_id,
+        original_filename=safe_name,
+        stored_filename=stored_filename,
+        content_hash=content_hash,
+        status="processing",
+    )
     try:
         dest.write_bytes(file_bytes)
         db.add(db_doc)
@@ -142,7 +155,7 @@ def save_and_ingest_pdf(filename, file_bytes, user_id: int, db: Session):
         dest.unlink(missing_ok=True)
         raise
     clear_learning_caches()
-    return {"filename": safe_name, "chunk_indexed": indexed_count}
+    return {"filename": safe_name, "chunk_indexed": indexed_count, "document_id": str(db_doc.id)}
 
 
 def delete_document(filename, user_id: int, db: Session, collection_name=None, document_id=None):

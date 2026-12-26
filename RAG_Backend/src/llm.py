@@ -4,6 +4,26 @@ from langchain_openai import ChatOpenAI
 from functools import lru_cache
 from langchain_core.messages import HumanMessage
 
+
+def normalize_llm_content(content):
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, dict):
+        if content.get("type") == "text" and isinstance(content.get("text"), str):
+            return content["text"].strip()
+        for key in ("text", "content"):
+            if isinstance(content.get(key), str):
+                return content[key].strip()
+        return ""
+    if isinstance(content, (list, tuple)):
+        parts = []
+        for block in content:
+            text = normalize_llm_content(block)
+            if text:
+                parts.append(text)
+        return "\n".join(parts).strip()
+    return ""
+
 def _build_hf_local():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
@@ -70,11 +90,10 @@ def invoke_llm(prompt, provider=None):
             [HumanMessage(content=prompt)]
         )
 
-        return (
-            response.content
-            if isinstance(response.content, str)
-            else str(response.content)
-        )
+        text = normalize_llm_content(response.content)
+        if not text:
+            raise RuntimeError("Mô hình không trả về nội dung văn bản.")
+        return text
 
     except Exception as e:
         error_msg = str(e)

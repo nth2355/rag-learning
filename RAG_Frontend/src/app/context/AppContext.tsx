@@ -1,7 +1,9 @@
+import { useNotificationState } from "../hooks/useNotificationState";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { DocumentInfo, listDocuments, getDashboardStats, DashboardStats, ActivityEvent } from "../services/api";
 
 export interface Citation {
+  deleted?: boolean;
   document_id?: string | null;
   source_marker: string;
   filename: string;
@@ -14,6 +16,7 @@ export interface ChatMessage {
   content: string;
   citations?: Citation[];
   timestamp: string;
+  document_ids?: number[];
 }
 
 
@@ -24,6 +27,11 @@ interface UserState {
 }
 
 interface AppContextType {
+  dataError?: string;
+  workspaceId?: number;
+  workspaceName?: string;
+  selectedDocumentIds: number[];
+  setSelectedDocumentIds: (ids: number[]) => void;
   selectedDoc: string;
   setSelectedDoc: (doc: string) => void;
   documentsList: DocumentInfo[];
@@ -42,7 +50,7 @@ interface AppContextType {
   authLoading: boolean;
 }
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppContextProvider({ children }: { children: React.ReactNode }) {
   const [selectedDoc, setSelectedDocState] = useState<string>(() => {
@@ -50,10 +58,8 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
   });
   const [documentsList, setDocumentsList] = useState<DocumentInfo[]>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
-  const [chatHistory, setChatHistory] = useState<ChatMessage[]>(() => {
-    const stored = sessionStorage.getItem("rag_chat_history");
-    try { return stored ? JSON.parse(stored) : []; } catch { return []; }
-  });
+  const [dataError, setDataError] = useNotificationState<string>("");
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [stats, setStats] = useState<DashboardStats>({
     totalQuestions: 0,
     totalQuizzes: 0,
@@ -115,10 +121,6 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
     sessionStorage.setItem("rag_selected_doc", doc);
   };
 
-  useEffect(() => {
-    sessionStorage.setItem("rag_chat_history", JSON.stringify(chatHistory));
-  }, [chatHistory]);
-
   const refreshDocuments = async () => {
     if (!localStorage.getItem("token")) return;
     
@@ -127,6 +129,7 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
       const docs = await listDocuments();
       const ready = docs.filter(d => !d.status || ["ready", "indexed"].includes(d.status));
       setDocumentsList(ready);
+      setDataError("");
       setSelectedDocState(current => {
         if (current !== "Tất cả tài liệu" && !ready.some(d => d.filename === current)) {
           sessionStorage.setItem("rag_selected_doc", "Tất cả tài liệu");
@@ -135,7 +138,7 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
         return current;
       });
     } catch (err) {
-      console.error("Error refreshing documents in Context:", err);
+      setDataError(err instanceof Error ? err.message : "Không tải được tài liệu.");
     } finally {
       setLoadingDocuments(false);
     }
@@ -146,8 +149,9 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
     try {
       const s = await getDashboardStats();
       setStats(s);
+      setDataError("");
     } catch (err) {
-      console.error("Error refreshing stats from backend:", err);
+      setDataError(err instanceof Error ? err.message : "Không tải được thống kê.");
     }
   }, []);
 
@@ -161,6 +165,9 @@ export function AppContextProvider({ children }: { children: React.ReactNode }) 
   return (
     <AppContext.Provider
       value={{
+        dataError,
+        selectedDocumentIds: [],
+        setSelectedDocumentIds: () => {},
         selectedDoc,
         setSelectedDoc,
         documentsList,

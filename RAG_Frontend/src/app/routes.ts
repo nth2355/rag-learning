@@ -9,6 +9,9 @@ const Login = React.lazy(() => import("./components/Login").then(module => ({ de
 const Quiz = React.lazy(() => import("./components/Quiz").then(module => ({ default: module.Quiz })));
 const Register = React.lazy(() => import("./components/Register").then(module => ({ default: module.Register })));
 const Summarize = React.lazy(() => import("./components/Summarize").then(module => ({ default: module.Summarize })));
+const Workspaces = React.lazy(() => import("./components/Workspaces").then(m => ({ default: m.Workspaces })));
+const WorkspaceShell = React.lazy(() => import("./components/WorkspaceShell").then(m => ({ default: m.WorkspaceShell })));
+const LearningHistory = React.lazy(() => import("./components/LearningHistory").then(m => ({ default: m.LearningHistory })));
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem("token");
 
@@ -42,6 +45,18 @@ export const router = createBrowserRouter([
     path: "/",
     element: React.createElement(Layout),
     children: [
+      { path: "workspaces", element: React.createElement(ProtectedRoute, {}, React.createElement(Workspaces)) },
+      { path: "history", element: React.createElement(ProtectedRoute, {}, React.createElement(LearningHistory)) },
+      { path: "workspaces/:workspaceId", element: React.createElement(ProtectedRoute, {}, React.createElement(WorkspaceShell)), children: [
+        { index: true, element: React.createElement(Dashboard) },
+        { path: "documents", element: React.createElement(Documents) },
+        { path: "chat", element: React.createElement(Chat) },
+        { path: "summarize", element: React.createElement(Summarize) },
+        { path: "quiz", element: React.createElement(Quiz) },
+        { path: "flashcards", element: React.createElement(Flashcards) },
+        { path: "history", element: React.createElement(LearningHistory) },
+      ] },
+
       {
         index: true,
         element: React.createElement(HomeRedirect),
@@ -67,7 +82,7 @@ export const router = createBrowserRouter([
         element: React.createElement(
           ProtectedRoute,
           {},
-          React.createElement(Chat),
+          React.createElement(Navigate, { to: "/workspaces", replace: true }),
         ),
       },
       {
@@ -75,7 +90,7 @@ export const router = createBrowserRouter([
         element: React.createElement(
           ProtectedRoute,
           {},
-          React.createElement(Summarize),
+          React.createElement(Navigate, { to: "/workspaces", replace: true }),
         ),
       },
       {
@@ -83,7 +98,7 @@ export const router = createBrowserRouter([
         element: React.createElement(
           ProtectedRoute,
           {},
-          React.createElement(Quiz),
+          React.createElement(Navigate, { to: "/workspaces", replace: true }),
         ),
       },
       {
@@ -91,7 +106,7 @@ export const router = createBrowserRouter([
         element: React.createElement(
           ProtectedRoute,
           {},
-          React.createElement(Flashcards),
+          React.createElement(Navigate, { to: "/workspaces", replace: true }),
         ),
       },
     ],

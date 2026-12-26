@@ -143,8 +143,15 @@ def format_citations(chunks):
         for i, c in enumerate(chunks, start=1)
     ]
 
-def answer(question, k=None, filters=None, collection_name=None):
-    chunks = retrieve(question, k=k, filters=filters, collection_name=collection_name)
+def answer(question, k=None, filters=None, collection_name=None, conversation_history=None):
+    history = conversation_history or []
+    retrieval_query = question
+    if history:
+        recent = " ".join(
+            f"{item['role']}: {item['content']}" for item in history
+        )
+        retrieval_query = f"{recent}\nCâu hỏi hiện tại: {question}"
+    chunks = retrieve(retrieval_query, k=k, filters=filters, collection_name=collection_name)
     bounded, size = [], 0
     for chunk in chunks:
         if size + len(chunk.text) <= settings.max_context_chars:
@@ -164,7 +171,12 @@ def answer(question, k=None, filters=None, collection_name=None):
             question=question,
             answer="Tôi không đủ thông tin ngữ cảnh được cung cấp để trả lời."
         )
-    prompt = render_prompt(ANSWER_TEMPLATE, question=question, chunks=chunks)
+    prompt = render_prompt(
+        ANSWER_TEMPLATE,
+        question=question,
+        chunks=chunks,
+        conversation_history=history,
+    )
     print("PROMPT LENGTH =", len(prompt))
     text = invoke_llm(prompt)
 

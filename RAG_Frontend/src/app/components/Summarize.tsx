@@ -1,3 +1,6 @@
+import { notify } from "../services/notifications";
+import { useNotificationState } from "../hooks/useNotificationState";
+import { DocumentScope } from "./WorkspaceShell";
 import { ExportResults } from "./ExportResults";
 import {
   AlertTriangle,
@@ -18,7 +21,6 @@ import {
   Summary as SummaryResponse
 } from "../services/api";
 import { useApp } from "../context/AppContext";
-import { trackSummarize } from "../services/activityTracker";
 import { CitationLink } from "./CitationLink";
 
 const LENGTHS = [
@@ -37,14 +39,14 @@ const FOCUSES = [
 ];
 
 export function Summarize() {
-  const { selectedDoc, setSelectedDoc, documentsList, refreshStats } = useApp();
+  const { workspaceId, selectedDocumentIds, selectedDoc, setSelectedDoc, documentsList, refreshStats } = useApp();
   const [length, setLength] = useState("medium");
   const [focus, setFocus] = useState("Tổng quan");
   const [customPrompt, setCustomPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<SummaryResponse | null>(null);
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useNotificationState<string | null>(null);
 
   const generate = async () => {
     if (loading) return;
@@ -54,13 +56,14 @@ export function Summarize() {
 
     try {
       const result = await summarizeDocument({
-        document: selectedDoc !== "Tất cả tài liệu" ? selectedDoc : undefined,
+        workspace_id: workspaceId,
+        document_ids: selectedDocumentIds.length ? selectedDocumentIds : undefined,
         instructions: customPrompt || undefined,
         length: length as "short" | "medium" | "long",
         focus,
       });
       setSummary(result);
-      trackSummarize(selectedDoc !== "Tất cả tài liệu" ? selectedDoc : undefined);
+      notify.success("Đã tạo bản tóm tắt.");
       refreshStats();
     } catch (err) {
       const errorMessage =
@@ -72,38 +75,21 @@ export function Summarize() {
     }
   };
 
-  const copyAll = () => {
+  const copyAll = async () => {
     if (!summary) return;
-    navigator.clipboard.writeText(summary.summary);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(summary.summary);
+      setCopied(true);
+      notify.success("Đã sao chép bản tóm tắt.");
+      setTimeout(() => setCopied(false), 2000);
+    } catch { setError("Không thể sao chép. Hãy kiểm tra quyền truy cập clipboard."); }
   };
 
   return (
-    <div className="p-6 flex gap-6" style={{ minHeight: "calc(100vh - 60px)" }}>
+    <div className="p-4 sm:p-6 flex flex-col lg:flex-row gap-6" style={{ minHeight: "calc(100vh - 60px)" }}>
       {/* Config panel */}
-      <div className="shrink-0 space-y-5" style={{ width: 280 }}>
-        {error && (
-          <div
-            className="rounded-2xl px-4 py-3 flex items-center gap-3"
-            style={{ background: "#fee2e2", border: "1px solid #fca5a5" }}
-          >
-            <AlertTriangle size={18} color="#ef4444" />
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: "#7f1d1d" }}>
-                Error
-              </div>
-              <div style={{ fontSize: 12, color: "#991b1b" }}>{error}</div>
-            </div>
-            <button
-              onClick={() => setError(null)}
-              className="ml-auto"
-              style={{ color: "#7f1d1d" }}
-            >
-              ×
-            </button>
-          </div>
-        )}
+      <div className="shrink-0 space-y-5 w-full lg:w-[280px]">
+
 
         {/* Document selector */}
         <div
@@ -118,20 +104,9 @@ export function Summarize() {
               color: "var(--foreground)",
             }}
           >
-            <FileText size={15} color="#6366f1" /> Chọn tài liệu
+            <FileText size={15} color="var(--primary)" /> Chọn tài liệu
           </h3>
-          <select
-            value={selectedDoc}
-            onChange={(e) => setSelectedDoc(e.target.value)}
-            className="w-full bg-[#f8fafc] dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-2 text-xs outline-none"
-          >
-            <option value="Tất cả tài liệu">📑Tất cả tài liệu</option>
-            {documentsList.map((doc) => (
-              <option key={doc.document_id} value={doc.filename}>
-                📄 {doc.filename.replace(".pdf", "")}
-              </option>
-            ))}
-          </select>
+          <DocumentScope />
         </div>
 
         {/* Length */}
@@ -154,10 +129,10 @@ export function Summarize() {
                 key={l.value}
                 className="flex items-center justify-between rounded-xl px-3 py-2.5 cursor-pointer transition-all"
                 style={{
-                  border: `1.5px solid ${length === l.value ? "#6366f1" : "var(--border)"
+                  border: `1.5px solid ${length === l.value ? "var(--primary)" : "var(--border)"
                     }`,
                   background:
-                    length === l.value ? "#ede9fe" : "var(--muted)",
+                    length === l.value ? "var(--muted)" : "var(--muted)",
                 }}
               >
                 <div className="flex items-center gap-2">
@@ -174,7 +149,7 @@ export function Summarize() {
                       fontWeight: 500,
                       color:
                         length === l.value
-                          ? "#4f46e5"
+                          ? "var(--foreground)"
                           : "var(--foreground)",
                     }}
                   >
@@ -216,9 +191,9 @@ export function Summarize() {
                 className="rounded-full px-3 py-1.5 transition-all"
                 style={{
                   fontSize: 12,
-                  background: focus === f ? "#6366f1" : "var(--muted)",
+                  background: focus === f ? "var(--primary)" : "var(--muted)",
                   color: focus === f ? "#fff" : "var(--foreground)",
-                  border: `1px solid ${focus === f ? "#6366f1" : "var(--border)"
+                  border: `1px solid ${focus === f ? "var(--primary)" : "var(--border)"
                     }`,
                   fontWeight: focus === f ? 500 : 400,
                 }}
@@ -321,11 +296,11 @@ export function Summarize() {
           <div className="flex flex-col items-center justify-center h-full gap-4">
             <div
               className="flex items-center justify-center rounded-2xl"
-              style={{ width: 64, height: 64, background: "#ede9fe" }}
+              style={{ width: 64, height: 64, background: "var(--muted)" }}
             >
               <Loader2
                 size={28}
-                color="#6366f1"
+                color="var(--primary)"
                 className="animate-spin"
               />
             </div>
@@ -398,7 +373,7 @@ export function Summarize() {
                   paddingBottom: 12,
                 }}
               >
-                <BookMarked size={16} color="#6366f1" />
+                <BookMarked size={16} color="var(--primary)" />
                 <span
                   style={{
                     fontSize: 14,
@@ -412,8 +387,8 @@ export function Summarize() {
                   className="ml-auto rounded-full px-2 py-0.5"
                   style={{
                     fontSize: 11,
-                    background: "#ede9fe",
-                    color: "#4f46e5",
+                    background: "var(--muted)",
+                    color: "var(--foreground)",
                   }}
                 >
                   {LENGTHS.find((l) => l.value === length)?.label}

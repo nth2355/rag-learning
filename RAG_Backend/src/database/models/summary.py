@@ -2,9 +2,10 @@ from sqlalchemy import Column, ForeignKey, Integer, Text
 from sqlalchemy.orm import relationship
 
 from .base import BaseModel
+from .workspace import LearningScopeMixin
 
 
-class SummaryHistory(BaseModel):
+class SummaryHistory(LearningScopeMixin, BaseModel):
     __tablename__ = "summary_history"
 
     user_id = Column(

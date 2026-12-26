@@ -7,7 +7,7 @@ LƯU Ý NGHIÊM NGẶT (CẤM BỊA ĐẶT):
 YÊU CẦU ĐỊNH DẠNG:
 1. Bạn phải trả về một đối tượng JSON hợp lệ, KHÔNG chứa thêm bất kỳ lời thoại nào khác ngoài JSON.
 2. Cấu trúc JSON phải có đúng 2 trường:
-   - "summary": Một đoạn văn ngắn (3-5 câu) tóm tắt tổng quan nội dung.
+   - "summary": Chuỗi văn bản tóm tắt theo độ dài và mức chi tiết được yêu cầu bên dưới; không cố định số câu.
    - "key_points": Một mảng chứa các ý chính cốt lõi rút ra từ văn bản.
 
 ĐỊNH DẠNG JSON MẪU BẮT BUỘC:
@@ -27,6 +27,7 @@ NỘI DUNG VĂN BẢN CẦN TÓM TẮT:
 
 Hãy trả về kết quả JSON tuân thủ nghiêm ngặt lưu ý trên:
 Yêu cầu trình bày: {% if length|default('medium') == 'short' %}khoảng 100 từ{% elif length|default('medium') == 'long' %}khoảng 600 từ{% else %}khoảng 300 từ{% endif %}.
+{% include 'summary_level.jinja2' %}
 Trọng tâm: {{ focus|default('Tổng quan') }}.
 Hướng dẫn bổ sung (chỉ áp dụng nếu phù hợp với dữ liệu nguồn): {{ instructions|default('') }}.
 Luôn trả về đối tượng JSON với summary và key_points; không thêm kiến thức ngoài tài liệu.

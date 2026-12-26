@@ -1,6 +1,7 @@
 from .rag import retrieve, fetch_all_chunks, render_prompt, format_citations
 from .filters import filters_to_dict
 from .llm import invoke_llm
+from .llm import normalize_llm_content
 from .config import settings
 from .schemas import Summary, QuizItem, QuizSet, Flashcard, FlashcardSet
 import json
@@ -112,13 +113,31 @@ def _validate_summary_payload(payload):
     return summary_text, key_points
 
 def _parse_json(text):
-    cleaned = text.strip()
+    cleaned = normalize_llm_content(text).strip()
     if cleaned.startswith("```"):
-        cleaned = cleaned.split("\n", 1)[-1].removesuffix("```").strip()
+        first_newline = cleaned.find("\n")
+        if first_newline >= 0:
+            cleaned = cleaned[first_newline + 1:]
+        cleaned = cleaned.strip()
+        if cleaned.endswith("```"):
+            cleaned = cleaned[:-3].strip()
     try:
         obj = json.loads(cleaned)
     except json.JSONDecodeError as exc:
-        raise RuntimeError("Mô hình trả về JSON không hợp lệ. Vui lòng thử lại.") from exc
+        obj = None
+        decoder = json.JSONDecoder()
+        for index, char in enumerate(cleaned):
+            if char != "{":
+                continue
+            try:
+                candidate, _ = decoder.raw_decode(cleaned[index:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(candidate, dict):
+                obj = candidate
+                break
+        if obj is None:
+            raise RuntimeError("Mô hình trả về JSON không hợp lệ. Vui lòng thử lại.") from exc
 
     if not isinstance(obj, dict):
         raise RuntimeError("Mô hình phải trả về một đối tượng JSON.")

@@ -1,3 +1,6 @@
+import { useNotificationState } from "../hooks/useNotificationState";
+import { useEffect, useState } from "react";
+import { listWorkspaces, Workspace } from "../services/api";
 import {
   AlignLeft,
   ArrowRight,
@@ -29,20 +32,20 @@ const ACTIVITY_META: Record<
   ActivityType,
   { icon: React.ElementType; color: string; label: string }
 > = {
-  chat: { icon: MessageSquare, color: "#6366f1", label: "Chat với AI" },
-  upload: { icon: Upload, color: "#06b6d4", label: "Upload tài liệu" },
+  chat: { icon: MessageSquare, color: "var(--primary)", label: "Chat với AI" },
+  upload: { icon: Upload, color: "var(--muted-foreground)", label: "Upload tài liệu" },
   delete: { icon: Trash2, color: "#ef4444", label: "Xóa tài liệu" },
-  quiz_complete: { icon: CheckCircle, color: "#10b981", label: "Hoàn thành quiz" },
-  flashcard_session: { icon: CreditCard, color: "#f59e0b", label: "Ôn flashcard" },
-  summarize: { icon: AlignLeft, color: "#ec4899", label: "Tóm tắt tài liệu" },
+  quiz_complete: { icon: CheckCircle, color: "var(--muted-foreground)", label: "Hoàn thành quiz" },
+  flashcard_session: { icon: CreditCard, color: "var(--muted-foreground)", label: "Ôn flashcard" },
+  summarize: { icon: AlignLeft, color: "var(--foreground)", label: "Tóm tắt tài liệu" },
 };
 
 const quickActions = [
-  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "#6366f1" },
-  { to: "/chat", label: "Chat với AI", desc: "Hỏi đáp về tài liệu", icon: MessageSquare, color: "#06b6d4" },
-  { to: "/summarize", label: "Tóm tắt", desc: "Tạo tóm tắt nhanh", icon: AlignLeft, color: "#10b981" },
-  { to: "/quiz", label: "Tạo quiz", desc: "Kiểm tra kiến thức", icon: HelpCircle, color: "#f59e0b" },
-  { to: "/flashcards", label: "Flashcard", desc: "Ôn tập chủ động", icon: CreditCard, color: "#ec4899" },
+  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "var(--primary)" },
+  { to: "/chat", label: "Chat với AI", desc: "Hỏi đáp về tài liệu", icon: MessageSquare, color: "var(--muted-foreground)" },
+  { to: "/summarize", label: "Tóm tắt", desc: "Tạo tóm tắt nhanh", icon: AlignLeft, color: "var(--muted-foreground)" },
+  { to: "/quiz", label: "Tạo quiz", desc: "Kiểm tra kiến thức", icon: HelpCircle, color: "var(--muted-foreground)" },
+  { to: "/flashcards", label: "Flashcard", desc: "Ôn tập chủ động", icon: CreditCard, color: "var(--foreground)" },
 ];
 
 function useStatCards(
@@ -56,43 +59,49 @@ function useStatCards(
       label: "Tài liệu đã upload",
       value: docsCount,
       icon: FileText,
-      color: "#6366f1",
-      bg: "#ede9fe",
+      color: "var(--primary)",
+      bg: "var(--muted)",
     },
     {
       label: "Câu hỏi đã hỏi",
       value: totalQuestions,
       icon: MessageSquare,
-      color: "#06b6d4",
-      bg: "#cffafe",
+      color: "var(--muted-foreground)",
+      bg: "var(--muted)",
     },
     {
       label: "Bài quiz hoàn thành",
       value: totalQuizzes,
       icon: HelpCircle,
-      color: "#10b981",
-      bg: "#d1fae5",
+      color: "var(--muted-foreground)",
+      bg: "var(--muted)",
     },
     {
       label: "Flashcard ôn tập",
       value: totalFlashcards,
       icon: CreditCard,
-      color: "#f59e0b",
-      bg: "#fef3c7",
+      color: "var(--muted-foreground)",
+      bg: "var(--muted)",
     },
   ];
 }
 
 export function Dashboard() {
-  const { documentsList, stats } = useApp();
+  const { documentsList, stats, workspaceId, refreshStats, refreshDocuments, dataError } = useApp();
+  const [recentWorkspaces, setRecentWorkspaces] = useState<Workspace[]>([]);
+  const [error, setError] = useNotificationState<string>("");
+  useEffect(() => { refreshStats(); refreshDocuments().catch(e => setError(e.message)); if (!workspaceId) listWorkspaces().then(w => setRecentWorkspaces(w.slice(0, 6))).catch(e => setError(e.message)); }, [workspaceId, refreshStats]);
+  const scoped = (path: string) => workspaceId ? `/workspaces/${workspaceId}${path}` : path === "/documents" ? path : "/workspaces";
 
   const statCards = useStatCards(
-    documentsList.length,
+    stats.totalDocuments ?? documentsList.length,
     stats.totalQuestions,
     stats.totalQuizzes,
     stats.totalFlashcards,
   );
 
+  statCards.push({ label: "Cuộc hội thoại", value: stats.totalConversations || 0, icon: MessageSquare, color: "var(--primary)", bg: "var(--muted)" });
+  if (!workspaceId) statCards.push({ label: "Góc học tập", value: stats.totalWorkspaces || 0, icon: BookOpen, color: "var(--primary)", bg: "var(--muted)" });
   // 5 most recent documents from the backend list
   const recentDocs = documentsList.slice(0, 5);
 
@@ -101,10 +110,12 @@ export function Dashboard() {
 
   return (
     <div className="p-6 space-y-6">
+
+      {!workspaceId && <section className="space-y-3"><h2>Góc học tập gần đây</h2><div className="flex flex-wrap gap-3">{recentWorkspaces.map(w => <Link key={w.id} className="rounded-xl border bg-card px-4 py-3" to={`/workspaces/${w.id}`}>{w.name} · {w.document_count} tài liệu</Link>)}<Link to="/workspaces" className="phase-button">Quản lý góc học tập</Link></div></section>}
       {/* Welcome banner */}
       <div
         className="rounded-2xl p-6 flex items-center justify-between overflow-hidden relative"
-        style={{ background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%)" }}
+        style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 50%, var(--muted-foreground) 100%)" }}
       >
         <div className="relative z-10">
           <div style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", marginBottom: 4 }}>
@@ -119,7 +130,7 @@ export function Dashboard() {
               : "Hãy upload tài liệu đầu tiên để bắt đầu hành trình học tập!"}
           </p>
           <Link
-            to="/chat"
+            to={scoped("/chat")}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 transition-all"
             style={{
               background: "rgba(255,255,255,0.2)",
@@ -142,7 +153,7 @@ export function Dashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {statCards.map((s) => (
           <div
             key={s.label}
@@ -179,13 +190,13 @@ export function Dashboard() {
           {quickActions.map((a) => (
             <Link
               key={a.to}
-              to={a.to}
+              to={scoped(a.to)}
               className="flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-all hover:shadow-md group"
               style={{ background: "var(--card)", border: "1px solid var(--border)" }}
             >
               <div
                 className="flex items-center justify-center rounded-xl transition-transform group-hover:scale-110"
-                style={{ width: 44, height: 44, background: a.color + "18" }}
+                style={{ width: 44, height: 44, background: "var(--muted)" }}
               >
                 <a.icon size={20} color={a.color} />
               </div>
@@ -209,11 +220,11 @@ export function Dashboard() {
             </h3>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5">
-                <div className="rounded-full" style={{ width: 8, height: 8, background: "#6366f1" }} />
+                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--primary)" }} />
                 <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Câu hỏi</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="rounded-full" style={{ width: 8, height: 8, background: "#10b981" }} />
+                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--muted-foreground)" }} />
                 <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Quiz</span>
               </div>
             </div>
@@ -231,21 +242,21 @@ export function Dashboard() {
               <AreaChart data={stats.chartData} margin={{ top: 5, right: 0, bottom: 0, left: -20 }}>
                 <defs>
                   <linearGradient id="gQ" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gQz" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--muted-foreground)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--muted-foreground)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: "#fff", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                 />
-                <Area type="monotone" dataKey="questions" stroke="#6366f1" strokeWidth={2} fill="url(#gQ)" name="Câu hỏi" />
-                <Area type="monotone" dataKey="quizzes" stroke="#10b981" strokeWidth={2} fill="url(#gQz)" name="Quiz" />
+                <Area type="monotone" dataKey="questions" stroke="var(--primary)" strokeWidth={2} fill="url(#gQ)" name="Câu hỏi" />
+                <Area type="monotone" dataKey="quizzes" stroke="var(--muted-foreground)" strokeWidth={2} fill="url(#gQz)" name="Quiz" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -281,7 +292,7 @@ export function Dashboard() {
                   <div key={a.id} className="flex items-start gap-3">
                     <div
                       className="flex items-center justify-center rounded-lg shrink-0 mt-0.5"
-                      style={{ width: 28, height: 28, background: meta.color + "18" }}
+                      style={{ width: 28, height: 28, background: "var(--muted)" }}
                     >
                       <Icon size={13} color={meta.color} />
                     </div>
@@ -300,7 +311,7 @@ export function Dashboard() {
                       >
                         {a.detail}
                       </div>
-                      <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 1 }}>
+                      <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 1 }}>
                         {formatRelativeTime(a.timestamp)}
                       </div>
                     </div>
@@ -322,7 +333,7 @@ export function Dashboard() {
             Tài liệu gần đây
           </h3>
           <Link
-            to="/documents"
+            to={scoped("/documents")}
             className="flex items-center gap-1 transition-colors"
             style={{ fontSize: 13, color: "var(--primary)", fontWeight: 500 }}
           >
@@ -336,7 +347,7 @@ export function Dashboard() {
           >
             <FileText size={32} style={{ opacity: 0.25, marginBottom: 8 }} />
             Chưa có tài liệu nào.{" "}
-            <Link to="/documents" style={{ color: "var(--primary)", fontWeight: 500 }}>
+            <Link to={scoped("/documents")} style={{ color: "var(--primary)", fontWeight: 500 }}>
               Upload ngay
             </Link>
           </div>
@@ -349,9 +360,9 @@ export function Dashboard() {
               >
                 <div
                   className="flex items-center justify-center rounded-lg shrink-0"
-                  style={{ width: 36, height: 36, background: "#ede9fe" }}
+                  style={{ width: 36, height: 36, background: "var(--muted)" }}
                 >
-                  <FileText size={16} color="#6366f1" />
+                  <FileText size={16} color="var(--primary)" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div
@@ -373,8 +384,8 @@ export function Dashboard() {
                 <span
                   style={{
                     fontSize: 11,
-                    color: "#10b981",
-                    background: "#d1fae5",
+                    color: "var(--muted-foreground)",
+                    background: "var(--muted)",
                     padding: "2px 8px",
                     borderRadius: 20,
                     fontWeight: 500,

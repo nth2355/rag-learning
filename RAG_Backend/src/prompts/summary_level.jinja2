@@ -1,0 +1,9 @@
+Độ dài trên áp dụng cho trường "summary", không tính "key_points"; đây là mục tiêu gần đúng.
+{% if length|default('medium') == 'short' %}
+Chỉ nêu chủ đề, kết luận và các ý quan trọng nhất; lược bỏ chi tiết phụ. Chọn tối đa 3 ý chính.
+{% elif length|default('medium') == 'long' %}
+Trình bày chi tiết các ý chính, mối liên hệ, phương pháp, điều kiện và ví dụ nếu nguồn có cung cấp. Chọn tối đa 8 ý chính.
+{% else %}
+Nêu tổng quan và giải thích ngắn các ý chính cùng thông tin hỗ trợ quan trọng. Chọn tối đa 5 ý chính.
+{% endif %}
+Nếu nguồn ít thông tin, viết ngắn hơn mục tiêu; không lặp ý hoặc thêm kiến thức để đủ số từ. Các ý chính phải khác nhau.

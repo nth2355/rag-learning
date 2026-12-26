@@ -1,13 +1,16 @@
+import { useNavigate } from "react-router";
+import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { registerUser } from "../services/api";
 
 export function Register() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState<"student" | "teacher">("student");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [error, setError] = useNotificationState<string>("");
+  const [success, setSuccess] = useNotificationState<string>("", "success");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,12 +28,9 @@ export function Register() {
         role: role,
       });
 
-      setSuccess("Đăng ký tài khoản thành công! Đang chuyển hướng...");
+      setSuccess("Đăng ký tài khoản thành công! Bạn có thể đăng nhập.");
 
-      // 2. Chuyển hướng người dùng sang trang Login sau 2 giây để họ đăng nhập
-      setTimeout(() => {
-        window.location.href = "/login";
-      }, 2000);
+      navigate("/login", { replace: true });
     } catch (err: any) {
       setError(err.message || "Đăng ký thất bại. Vui lòng thử lại.");
     } finally {
@@ -48,17 +48,9 @@ export function Register() {
           </p>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-md bg-[var(--destructive)]/10 p-3 text-sm text-[var(--destructive)] border border-[var(--destructive)]/20">
-            {error}
-          </div>
-        )}
 
-        {success && (
-          <div className="mb-4 rounded-md bg-green-500/10 p-3 text-sm text-green-600 border border-green-500/20">
-            {success}
-          </div>
-        )}
+
+
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">

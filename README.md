@@ -1,4 +1,4 @@
-# RAG Learning
+# RAG Learning — Phase 2 Learning Workspace
 
 Ứng dụng hỗ trợ học từ tài liệu PDF bằng AI: hỏi đáp có nguồn, tóm tắt nội dung, tạo quiz và flashcard.
 
@@ -9,6 +9,8 @@ Bạn có thể tải tài liệu lên, đặt câu hỏi và mở lại trang P
 > Backend và dữ liệu được lưu trên máy của bạn. Với cấu hình mặc định, ứng dụng dùng Gemini API để sinh nội dung và gửi phần ngữ cảnh cần thiết từ tài liệu đến dịch vụ này.
 
 ## Tính năng
+
+Phase 2 bổ sung kho PDF chung, nhiều góc học tập, chọn nhiều tài liệu, nhiều hội thoại lưu trên server, lịch sử quiz theo từng lượt làm, xem lại summary/flashcard và giao diện monochrome. Một PDF có thể dùng trong nhiều góc mà không tạo lại embedding.
 
 - **Quản lý tài liệu:** tải lên, xem, tải xuống và xóa PDF theo tài khoản.
 - **Hỏi đáp có nguồn:** trả lời dựa trên tài liệu, kèm tên file và số trang để đối chiếu.
@@ -24,7 +26,7 @@ Bạn có thể tải tài liệu lên, đặt câu hỏi và mở lại trang P
 | --- | --- |
 | Frontend | React, TypeScript, Vite, Tailwind CSS |
 | Backend | Python, FastAPI |
-| Database | SQLAlchemy, SQLite; hỗ trợ cấu hình PostgreSQL |
+| Database | SQLAlchemy, SQLite (migration Phase 2) |
 | Vector database | Qdrant local |
 | Embedding | `GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1` |
 | Reranker | `BAAI/bge-reranker-large` |
@@ -128,7 +130,7 @@ Các file CMD gọi PowerShell với `ExecutionPolicy Bypass` chỉ trong tiến
 
 1. Đăng ký tài khoản và đăng nhập.
 2. Tải PDF lên trong mục tài liệu, chờ lập chỉ mục hoàn tất.
-3. Chọn tài liệu để hỏi đáp, tóm tắt, tạo quiz hoặc flashcard.
+3. Tạo góc học tập, thêm tài liệu từ kho chung, rồi chọn tài liệu để hỏi đáp, tóm tắt, tạo quiz hoặc flashcard.
 4. Bấm vào nguồn tham chiếu để kiểm tra nội dung trong PDF.
 5. Theo dõi hoạt động học tập tại dashboard.
 
@@ -180,17 +182,9 @@ SQLite là database riêng. Tài khoản, metadata và lịch sử trong Postgre
 
 Bạn cần tải lại PDF qua ứng dụng hoặc thực hiện migration riêng. Setup không xóa dữ liệu cũ. Thư mục `qdrant-local` được dùng riêng để tránh trộn vector có document ID từ hai database.
 
-### Sử dụng PostgreSQL
+### Giới hạn migration Phase 2
 
-Nếu muốn dùng PostgreSQL cài trực tiếp trên máy, tạo database rồi đặt URL kết nối trong `RAG_Backend/.env.local`:
-
-```dotenv
-RAG_DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/rag
-```
-
-Thay thông tin đăng nhập và tên database cho phù hợp. Dùng hostname `localhost` thay cho hostname Docker `postgre_db`.
-
-Khi đổi database, hãy sử dụng thư mục vector tương ứng với dữ liệu đó.
+Migration tự động của Phase 2 chỉ hỗ trợ SQLite. Cấu hình PostgreSQL cũ cần migration riêng; không chuyển database bằng cách đổi URL trong Phase 2.
 
 ## Kiểm tra
 
@@ -220,9 +214,20 @@ Test backend sử dụng database, PDF và Qdrant trong thư mục tạm; embedd
 ## Giới hạn hiện tại
 
 - Chỉ hỗ trợ PDF có văn bản trích xuất được. PDF scan cần OCR trước khi tải lên.
-- Hỏi đáp xử lý từng câu hỏi độc lập. Lịch sử được lưu nhưng chưa được dùng làm ngữ cảnh cho câu hỏi tiếp theo.
+- Chat sử dụng lịch sử gần nhất có giới hạn; chưa có semantic recall, context compression hoặc bộ nhớ dài hạn.
 - Nguồn tham chiếu mở đến trang PDF, chưa highlight chính xác đoạn văn.
 - Quiz phục vụ tự học và trả đáp án về trình duyệt. Backend tính lại điểm, nhưng ứng dụng chưa phải hệ thống thi chống gian lận.
 - Với tài liệu dài vượt giới hạn ngữ cảnh, quiz và flashcard lấy mẫu các đoạn, nên một bộ câu hỏi hoặc thẻ có thể chưa bao phủ toàn bộ tài liệu.
 
 Nội dung do AI tạo có thể sai hoặc thiếu. Hãy đối chiếu với tài liệu gốc qua các nguồn đính kèm khi cần.
+
+## Nâng cấp và sử dụng Phase 2
+
+- Dừng backend cũ trước khi chạy bản mới. Lần khởi động đầu tạo bản sao SQLite `.pre-phase2-*.bak` rồi áp dụng migration có phiên bản; không reset dữ liệu. Lịch sử cũ nằm ở **Lịch sử học tập → Chỉ hiển thị lịch sử chưa gán góc học tập**.
+- Vào **Góc học tập**, tạo góc, mở tab **Tài liệu** để upload hoặc thêm nhiều PDF từ kho chung. Các tab Chat/Tóm tắt/Quiz/Flashcard chỉ dùng tài liệu trong góc.
+- **Gỡ khỏi góc** giữ PDF và vector. **Xóa khỏi kho** xóa PDF, vector và mọi liên kết; nội dung lịch sử và thông tin nguồn được giữ lại, nguồn đã xóa không mở được.
+- Xóa góc sẽ xóa hội thoại và lịch sử thuộc góc đó, nhưng giữ kho PDF chung. Giao diện có xác nhận trước khi xóa.
+- Hội thoại có URL riêng và khôi phục từ server sau reload. Chat có ngữ cảnh hội thoại gần nhất giới hạn; chưa triển khai bộ nhớ dài hạn.
+- Trên workspace hiện tại, các venv cũ bị mất Python gốc. Launcher có thể dùng runtime Python 3.11 chính thức đã khôi phục tại `RAG_Backend/storage/python-test-runtime`, cùng dependency hiện có. Thư mục này được Git bỏ qua; máy mới vẫn cần cài Python và chạy `setup.cmd`.
+
+Chi tiết kiến trúc, API, migration và kiểm thử: [docs/phase_2](docs/phase_2/ARCHITECTURE.md).

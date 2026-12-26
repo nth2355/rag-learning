@@ -1,3 +1,7 @@
+import { notify } from "../services/notifications";
+import { useNotificationState } from "../hooks/useNotificationState";
+import { DocumentScope } from "./WorkspaceShell";
+import { useSearchParams } from "react-router";
 import {
     AlertTriangle,
     BookOpen,
@@ -14,9 +18,8 @@ import {
     User,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { askQuestion } from "../services/api";
+import { askQuestion, listConversations, createConversation, renameConversation, deleteConversation, getMessages, Conversation } from "../services/api";
 import { useApp, ChatMessage } from "../context/AppContext";
-import { trackQuestion } from "../services/activityTracker";
 import { CitationLink } from "./CitationLink";
 
 interface Citation {
@@ -35,19 +38,47 @@ interface Message {
 }
 
 export function Chat() {
-  const { selectedDoc, setSelectedDoc, documentsList, chatHistory, setChatHistory, refreshStats } = useApp();
+  const { workspaceId, selectedDocumentIds, selectedDoc, setSelectedDoc, documentsList, chatHistory, setChatHistory, refreshStats } = useApp();
   const messages = chatHistory;
   const setMessages = setChatHistory;
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [docOpen, setDocOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useNotificationState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const docs = ["Tất cả tài liệu", ...documentsList.map((doc) => doc.filename)];
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [params, setParams] = useSearchParams();
+  const conversationId = Number(params.get("conversation")) || undefined;
+  const [search, setSearch] = useState("");
+  const [restoring, setRestoring] = useState(false);
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  const refreshConversations = async () => { if (workspaceId) setConversations(await listConversations(workspaceId)); };
+  useEffect(() => { let live = true; if (workspaceId) listConversations(workspaceId).then(c => { if (live) setConversations(c); }).catch(e => { if (live) setError(e.message); }); return () => { live = false; }; }, [workspaceId]);
+  useEffect(() => {
+    let live = true; setMessages([]); setError(null);
+    if (!conversationId) { setRestoring(false); return; }
+    setRestoring(true);
+    getMessages(conversationId).then(m => { if (live) setMessages(m); }).catch(e => { if (live) setError(e.message); }).finally(() => { if (live) setRestoring(false); });
+    return () => { live = false; };
+  }, [conversationId]);
+  const newConversation = async () => {
+    if (!workspaceId || loading) return;
+    try { const c = await createConversation(workspaceId); await refreshConversations(); setParams({ conversation: String(c.id) }); notify.success("Đã tạo hội thoại mới."); }
+    catch (e) { setError((e as Error).message); }
+  };
+  const editConversation = async (c: Conversation, remove = false) => {
+    if (loading) return;
+    try {
+      if (remove) { if (!window.confirm("Xóa vĩnh viễn hội thoại và các tin nhắn?")) return; await deleteConversation(c.id); if (c.id === conversationId) setParams({}); }
+      else { const title = window.prompt("Tên hội thoại", c.title); if (!title?.trim()) return; await renameConversation(c.id, title.trim()); }
+      await refreshConversations(); refreshStats(); notify.success(remove ? "Đã xóa hội thoại." : "Đã đổi tên hội thoại.");
+    } catch (e) { setError((e as Error).message); }
+  };
+
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -55,45 +86,27 @@ export function Chat() {
 
   const sendMessage = async (text?: string) => {
     const q = (text ?? input).trim();
-    if (!q || loading) return;
+    if (!q || loading || restoring || !workspaceId || !documentsList.length) return;
     setInput("");
 
-    const userMsg: ChatMessage = {
-      id: Date.now().toString(),
-      role: "user",
-      content: q,
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, userMsg]);
     setLoading(true);
     setError(null);
 
     try {
-      const response = await askQuestion({
-        question: q,
-        filters:
-          selectedDoc !== "Tất cả tài liệu"
-            ? { filename: selectedDoc }
-            : undefined,
-      });
-
-      const aiMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: response.answer,
-        citations: response.citations.map((c) => ({
-          document_id: c.document_id,
-          source_marker: c.source_marker,
-          filename: c.filename,
-          page: c.page,
-        })),
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, aiMsg]);
-      // Track activity
-      trackQuestion(q, selectedDoc !== "Tất cả tài liệu" ? selectedDoc : undefined);
+      const response = await askQuestion({ question: q, workspace_id: workspaceId, conversation_id: conversationId,
+        document_ids: selectedDocumentIds.length ? selectedDocumentIds : undefined });
+      if (!active.current) return;
+      if (response.conversation_id) {
+        if (response.conversation_id !== conversationId) setParams({ conversation: String(response.conversation_id) });
+        else setMessages(await getMessages(response.conversation_id));
+      }
+      if (!active.current) return;
+      await refreshConversations();
+      // Backend statistics
       refreshStats();
     } catch (err) {
+      if (!active.current) return;
+      setInput(q);
       const errorMessage =
         err instanceof Error ? err.message : "Failed to get response";
       setError(errorMessage);
@@ -110,10 +123,13 @@ export function Chat() {
     }
   };
 
-  const copyText = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(id);
-    setTimeout(() => setCopied(null), 2000);
+  const copyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      notify.success("Đã sao chép câu trả lời.");
+      setTimeout(() => setCopied(null), 2000);
+    } catch { setError("Không thể sao chép. Hãy kiểm tra quyền truy cập clipboard."); }
   };
 
   const formatTime = (d: string | Date) => {
@@ -122,155 +138,19 @@ export function Chat() {
   };
 
   return (
-    <div className="flex h-full" style={{ height: "calc(100vh - 60px)" }}>
-      {/* Sidebar */}
-      <div
-        className="flex flex-col shrink-0 p-4 gap-4"
-        style={{
-          width: 260,
-          borderRight: "1px solid var(--border)",
-          background: "var(--card)",
-        }}
-      >
-        {error && (
-          <div
-            className="rounded-xl p-3 flex items-center gap-2"
-            style={{ background: "#fee2e2", border: "1px solid #fca5a5" }}
-          >
-            <AlertTriangle size={14} color="#ef4444" />
-            <div style={{ fontSize: 11, color: "#7f1d1d" }}>{error}</div>
-            <button
-              onClick={() => setError(null)}
-              style={{ marginLeft: "auto", color: "#7f1d1d" }}
-            >
-              ×
-            </button>
-          </div>
-        )}
+    <div className="flex flex-col md:flex-row min-h-[65vh] md:h-[calc(100vh-220px)]">
+      <aside className="w-full md:w-64 shrink-0 border-r bg-card p-4 space-y-3 overflow-y-auto">
+        <button className="phase-button w-full" disabled={loading} onClick={newConversation}>Hội thoại mới</button>
+        <input className="phase-input w-full" aria-label="Tìm hội thoại" placeholder="Tìm hội thoại..." value={search} onChange={e => setSearch(e.target.value)} />
+        <div className="max-h-48 md:max-h-72 overflow-auto space-y-2">{conversations.filter(c => c.title.toLowerCase().includes(search.toLowerCase())).map(c => <div key={c.id} className={`rounded-xl p-2 border ${c.id === conversationId ? "bg-muted" : ""}`}>
+          <button disabled={loading} className="text-left text-sm w-full truncate" onClick={() => setParams({ conversation: String(c.id) })}>{c.title}</button>
+          <div className="flex gap-3 text-xs mt-1"><button disabled={loading} onClick={() => editConversation(c)}>Đổi tên</button><button disabled={loading} className="text-red-700" onClick={() => editConversation(c, true)}>Xóa</button></div>
+        </div>)}</div>
+        {!conversations.length && <p className="text-sm text-muted-foreground">Chưa có hội thoại.</p>}
+        <DocumentScope />
+        {restoring && <p role="status">Đang khôi phục hội thoại...</p>}
 
-        <div>
-          <label
-            style={{
-              fontSize: 12,
-              fontWeight: 500,
-              color: "var(--muted-foreground)",
-              display: "block",
-              marginBottom: 8,
-            }}
-          >
-            Phạm vi tài liệu
-          </label>
-          <div className="relative">
-            <button
-              onClick={() => setDocOpen(!docOpen)}
-              className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors"
-              style={{
-                background: "var(--muted)",
-                fontSize: 13,
-                color: "var(--foreground)",
-                border: "1px solid var(--border)",
-              }}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <BookOpen size={14} color="var(--primary)" />
-                <span className="truncate">{selectedDoc}</span>
-              </div>
-              <ChevronDown
-                size={14}
-                color="var(--muted-foreground)"
-                style={{
-                  transform: docOpen ? "rotate(180deg)" : "",
-                  transition: "transform 0.2s",
-                }}
-              />
-            </button>
-            {docOpen && (
-              <div
-                className="absolute z-10 w-full rounded-xl overflow-hidden mt-1"
-                style={{
-                  background: "var(--card)",
-                  border: "1px solid var(--border)",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
-                }}
-              >
-                {docs.map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => {
-                      setSelectedDoc(d);
-                      setDocOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-muted"
-                    style={{
-                      fontSize: 13,
-                      color:
-                        d === selectedDoc ? "var(--primary)" : "var(--foreground)",
-                      background:
-                        d === selectedDoc ? "#ede9fe" : "transparent",
-                    }}
-                  >
-                    <FileText size={13} />
-                    <span className="truncate">{d}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {messages.length > 0 && (
-          <button
-            onClick={() => setMessages([])}
-            className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition-colors w-full"
-            style={{
-              background: "#fee2e2",
-              color: "#ef4444",
-              fontSize: 13,
-              fontWeight: 500,
-            }}
-          >
-            <Trash2 size={14} /> Xóa lịch sử chat
-          </button>
-        )}
-
-        <div>
-          <div
-            style={{
-              fontSize: 12,
-              fontWeight: 500,
-              color: "var(--muted-foreground)",
-              marginBottom: 8,
-            }}
-          >
-            Gợi ý câu hỏi
-          </div>
-          <div className="space-y-2">
-            {[
-              "Nội dung chính của tài liệu là gì?",
-              "Các khái niệm quan trọng là gì?",
-              "Có thể giải thích với ví dụ không?",
-              "Tài liệu này dạy về cái gì?",
-            ].map((s) => (
-              <button
-                key={s}
-                onClick={() => sendMessage(s)}
-                disabled={loading}
-                className="w-full text-left rounded-xl px-3 py-2 transition-colors"
-                style={{
-                  background: "var(--muted)",
-                  fontSize: 12,
-                  color: "var(--foreground)",
-                  border: "1px solid var(--border)",
-                  cursor: loading ? "not-allowed" : "pointer",
-                  opacity: loading ? 0.6 : 1,
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      </aside>
 
       {/* Chat main */}
       <div className="flex flex-col flex-1 min-w-0">
@@ -278,8 +158,8 @@ export function Chat() {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
-              <div className="flex items-center justify-center rounded-2xl" style={{ width: 64, height: 64, background: "#ede9fe" }}>
-                <Bot size={28} color="#6366f1" />
+              <div className="flex items-center justify-center rounded-2xl" style={{ width: 64, height: 64, background: "var(--muted)" }}>
+                <Bot size={28} color="var(--primary)" />
               </div>
               <div>
                 <h3 style={{ fontSize: 18, fontWeight: 600, color: "var(--foreground)", marginBottom: 8 }}>Chat với AI</h3>
@@ -293,12 +173,12 @@ export function Chat() {
           {messages.map((msg) => (
             <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "assistant" && (
-                <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "#ede9fe" }}>
-                  <Bot size={16} color="#6366f1" />
+                <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "var(--muted)" }}>
+                  <Bot size={16} color="var(--primary)" />
                 </div>
               )}
 
-              <div style={{ maxWidth: "70%" }}>
+              <div style={{ maxWidth: "85%", overflowWrap: "anywhere" }}>
                 <div
                   className="rounded-2xl px-4 py-3"
                   style={{
@@ -312,6 +192,7 @@ export function Chat() {
                   </pre>
                 </div>
 
+                {msg.document_ids && <p className="text-xs text-muted-foreground mt-1">Phạm vi đã dùng: {msg.document_ids.map(id => documentsList.find(d => Number(d.document_id) === id)?.filename || `Tài liệu #${id}`).join(", ")}</p>}
                 {/* Citations */}
                 {msg.citations && msg.citations.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -360,7 +241,7 @@ export function Chat() {
                     <span
                       style={{
                         fontSize: 11,
-                        color: "#94a3b8",
+                        color: "var(--muted-foreground)",
                         marginLeft: "auto",
                       }}
                     >
@@ -371,7 +252,7 @@ export function Chat() {
 
                 {msg.role === "user" && (
                   <div className="flex justify-end mt-1">
-                    <span style={{ fontSize: 11, color: "#94a3b8" }}>{formatTime(msg.timestamp)}</span>
+                    <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{formatTime(msg.timestamp)}</span>
                   </div>
                 )}
               </div>
@@ -386,11 +267,11 @@ export function Chat() {
 
           {loading && (
             <div className="flex gap-3 justify-start">
-              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "#ede9fe" }}>
-                <Bot size={16} color="#6366f1" />
+              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "var(--muted)" }}>
+                <Bot size={16} color="var(--primary)" />
               </div>
               <div className="rounded-2xl px-4 py-3 flex items-center gap-2" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
-                <Loader2 size={14} color="#6366f1" className="animate-spin" />
+                <Loader2 size={14} color="var(--primary)" className="animate-spin" />
                 <span style={{ fontSize: 13, color: "var(--muted-foreground)" }}>Đang suy nghĩ...</span>
               </div>
             </div>
@@ -413,7 +294,7 @@ export function Chat() {
             />
             <button
               onClick={() => sendMessage()}
-              disabled={!input.trim() || loading}
+              disabled={!input.trim() || loading || restoring || !documentsList.length}
               className="flex items-center justify-center rounded-xl shrink-0 transition-all"
               style={{
                 width: 40,
@@ -425,7 +306,7 @@ export function Chat() {
               <Send size={16} color={input.trim() && !loading ? "#fff" : "var(--muted-foreground)"} />
             </button>
           </div>
-          <div style={{ fontSize: 11, color: "#94a3b8", textAlign: "center", marginTop: 8 }}>
+          <div style={{ fontSize: 11, color: "var(--muted-foreground)", textAlign: "center", marginTop: 8 }}>
             AI có thể mắc sai sót. Hãy xác minh thông tin từ nguồn gốc tài liệu.
           </div>
         </div>

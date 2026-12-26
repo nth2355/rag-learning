@@ -118,3 +118,37 @@ test("PDF failures retain API errors and expired-auth handling", async () => {
   await assert.rejects(api.getDocumentPdf("42"), { status: 401 });
   assert.equal(localStorage.getItem("token"), null);
 });
+
+test("workspace selection is sent for all four learning operations", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, options) => { calls.push({ url, body: JSON.parse(options.body) }); return new Response('{}'); };
+  const scope = { workspace_id: 7, document_ids: [3, 9] };
+  await api.askQuestion({ ...scope, conversation_id: 4, question: "Explain" });
+  await api.summarizeDocument(scope);
+  await api.generateQuiz(scope);
+  await api.generateFlashcards(scope);
+  assert.equal(calls.length, 4);
+  for (const call of calls) { assert.equal(call.body.workspace_id, 7); assert.deepEqual(call.body.document_ids, [3, 9]); }
+  assert.equal(calls[0].body.conversation_id, 4);
+});
+
+test("repository deletion and workspace detachment use distinct endpoints", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, options) => { calls.push({ url, method: options.method, body: options.body }); return new Response('{}'); };
+  await api.attachDocuments(7, [3, 9]);
+  await api.detachDocument(7, "3");
+  await api.deleteDocument("3");
+  assert.deepEqual(JSON.parse(calls[0].body), { document_ids: [3, 9] });
+  assert.equal(calls[1].url, "http://api.test/workspaces/7/documents/3");
+  assert.equal(calls[2].url, "http://api.test/document-ids/3");
+});
+
+test("conversation restore and history use backend reads without local message storage", async () => {
+  const urls = [];
+  globalThis.fetch = async url => { urls.push(url); return new Response('[]'); };
+  await api.getMessages(4);
+  await api.listConversations(7);
+  await api.getLearningHistory(7);
+  await api.getLearningHistory(undefined, true);
+  assert.deepEqual(urls, ["http://api.test/conversations/4/messages", "http://api.test/workspaces/7/conversations", "http://api.test/workspaces/7/history", "http://api.test/history?legacy=true"]);
+});

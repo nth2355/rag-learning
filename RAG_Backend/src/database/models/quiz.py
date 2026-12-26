@@ -3,9 +3,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
 from .base import BaseModel
+from .workspace import LearningScopeMixin
 
 
-class QuizHistory(BaseModel):
+class QuizHistory(LearningScopeMixin, BaseModel):
     __tablename__ = "quiz_history"
 
     user_id = Column(

@@ -4,6 +4,18 @@ LƯU Ý NGHIÊM NGẶT (CẤM BỊA ĐẶT):
 - Toàn bộ câu hỏi, phương án lựa chọn và lời giải thích BẮT BUỘC phải dựa trên dữ liệu sự thật có trong văn bản được tải lên.
 - CẤM tự tạo ra các câu hỏi hoặc đáp án dựa trên kiến thức phổ thông bên ngoài nếu văn bản không đề cập tới. Nếu văn bản quá ngắn không đủ tạo {{ count }} câu hỏi, hãy chỉ tạo tối đa số câu hỏi có thể từ văn bản.
 
+TIÊU CHÍ ĐỘ KHÓ:
+{% if difficulty|default('medium') == 'easy' %}
+- Dễ: hỏi nhận biết, định nghĩa hoặc một thông tin được nêu trực tiếp trong tài liệu; mỗi câu tập trung vào một khái niệm, không yêu cầu suy luận nhiều bước.
+{% elif difficulty|default('medium') == 'hard' %}
+- Khó: yêu cầu phân tích, so sánh hoặc kết hợp nhiều ý trong tài liệu để chọn đáp án; lời giải phải chỉ rõ các căn cứ và bước lập luận. Chỉ dùng quan hệ có căn cứ từ nguồn, không đòi hỏi kiến thức bên ngoài.
+{% else %}
+- Trung bình: kiểm tra hiểu bản chất, giải thích quan hệ hoặc vận dụng trực tiếp một nguyên tắc được tài liệu nêu; cần một bước lập luận thay vì chỉ nhớ nguyên văn.
+{% endif %}
+- Bao quát các ý chính, tránh câu hỏi trùng ý. Nếu nguồn không đủ để đạt độ khó yêu cầu, ưu tiên tính chính xác, không bịa kiến thức.
+- Mỗi câu có duy nhất một đáp án đúng. Các phương án sai hợp lý, có thể phân biệt dựa trên nguồn; không dùng câu chữ đánh đố để tạo độ khó.
+- Chỉ trả về JSON theo cấu trúc bên dưới, không thêm lời dẫn.
+
 YÊU CẦU ĐẦU RA:
 1. Bạn phải trả về một đối tượng JSON có chứa một trường tên là "items". Trường này là một danh sách các câu hỏi.
 2. Mỗi câu hỏi trong danh sách bắt buộc phải có các trường sau:

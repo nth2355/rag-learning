@@ -1,12 +1,16 @@
+import { useNavigate } from "react-router";
+import { notify } from "../services/notifications";
+import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { loginUser } from "../services/api";
 
 export function Login() {
+  const navigate = useNavigate();
   const { login } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useNotificationState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -20,12 +24,13 @@ export function Login() {
 
       // 2. Kích hoạt lưu trạng thái đăng nhập toàn cục vào AppContext & localStorage
       login(data.access_token, data.role, data.full_name);
+      notify.success("Đăng nhập thành công.");
 
       // 3. Phân quyền điều hướng trang dựa theo vai trò (Role) từ Backend trả về
       if (data.role === "teacher") {
-        window.location.href = "/dashboard"; // Trang quản trị tài liệu/đề thi của giáo viên
+        navigate("/dashboard", { replace: true }); // Trang quản trị tài liệu/đề thi của giáo viên
       } else {
-        window.location.href = "/quiz";      // Trang làm bài thi/chat trợ lý của học sinh
+        navigate("/quiz", { replace: true });      // Trang làm bài thi/chat trợ lý của học sinh
       }
     } catch (err: any) {
       // Bắt lỗi chi tiết từ Backend (ví dụ: "Email hoặc mật khẩu không chính xác")
@@ -45,11 +50,7 @@ export function Login() {
           </p>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-md bg-[var(--destructive)]/10 p-3 text-sm text-[var(--destructive)] border border-[var(--destructive)]/20">
-            {error}
-          </div>
-        )}
+
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">

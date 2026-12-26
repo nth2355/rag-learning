@@ -1,3 +1,7 @@
+import { notify } from "../services/notifications";
+import { useNotificationState } from "../hooks/useNotificationState";
+import { DocumentAssociation } from "./DocumentAssociation";
+import { detachDocument } from "../services/api";
 import { useState, useRef, useEffect } from "react";
 import {
   Upload,
@@ -23,7 +27,6 @@ import {
   DocumentInfo,
 } from "../services/api";
 import { useApp } from "../context/AppContext";
-import { trackUpload, trackDelete } from "../services/activityTracker";
 
 interface Document extends DocumentInfo {
   selected: boolean;
@@ -52,9 +55,10 @@ const statusColor = {
 };
 
 export function Documents() {
-  const { refreshDocuments, refreshStats } = useApp();
+  const { workspaceId, refreshDocuments, refreshStats } = useApp();
   const [docs, setDocs] = useState<Document[]>([]);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
   const [dragging, setDragging] = useState(false);
   const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
@@ -63,8 +67,8 @@ export function Documents() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [error, setError] = useNotificationState<string | null>(null);
+  const [uploadError, setUploadError] = useNotificationState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ url: string; filename: string } | null>(null);
   const [fileBusy, setFileBusy] = useState<string | null>(null);
@@ -125,7 +129,7 @@ export function Documents() {
     try {
       setLoading(true);
       setError(null);
-      const apiDocs = await listDocuments();
+      const apiDocs = await listDocuments(workspaceId);
       const docs: Document[] = apiDocs.map((doc) => ({
         ...doc,
         selected: false,
@@ -152,7 +156,7 @@ export function Documents() {
 
   const filtered = docs.filter((d) =>
     d.filename.toLowerCase().includes(search.toLowerCase())
-  );
+  ).sort((a, b) => sort === "name" ? a.filename.localeCompare(b.filename, "vi") : sort === "size" ? (b.size_bytes || 0) - (a.size_bytes || 0) : (b.created_at || "").localeCompare(a.created_at || ""));
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -168,11 +172,13 @@ export function Documents() {
 
     setUploading(true);
     setUploadError(null);
+    notify.info(`Đang tải lên và xử lý ${files.length} tài liệu…`);
+    let uploaded = 0;
 
     for (const file of files) {
       try {
-        await uploadDocument(file);
-        trackUpload(file.name);
+        await uploadDocument(file, workspaceId);
+        uploaded += 1;
         refreshStats();
         // Reload documents after successful upload
         await loadDocuments();
@@ -186,6 +192,7 @@ export function Documents() {
       }
     }
 
+    if (uploaded) notify.success(`Đã tải lên ${uploaded}/${files.length} tài liệu.`);
     setUploading(false);
   };
 
@@ -201,9 +208,9 @@ export function Documents() {
       // Delete sequentially to avoid concurrent writes to local vector storage.
       for (const [index, doc] of targets.entries()) {
         try {
-          await deleteDocument(doc.document_id);
+          if (workspaceId) await detachDocument(workspaceId, doc.document_id);
+          else await deleteDocument(doc.document_id);
           setDocs(prev => prev.filter(d => d.document_id !== doc.document_id));
-          trackDelete(doc.filename);
         } catch (err) {
           failures.push(`${doc.filename}: ${err instanceof Error ? err.message : "Không thể xóa tài liệu"}`);
         }
@@ -211,9 +218,12 @@ export function Documents() {
       }
       await refreshDocuments();
       refreshStats();
+      if (!failures.length) notify.success(workspaceId ? "Đã gỡ tài liệu khỏi góc học tập." : "Đã xóa tài liệu khỏi kho chung.");
       if (failures.length) {
         setError(`Đã xóa ${targets.length - failures.length}/${targets.length} tài liệu. Không xóa được ${failures.length} tài liệu: ${failures.join("; ")}`);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể cập nhật danh sách tài liệu.");
     } finally {
       setDeleteTargets([]);
       setDeleting(false);
@@ -232,51 +242,12 @@ export function Documents() {
   const selectedCount = docs.filter((d) => d.selected).length;
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
+      <div className="mb-4"><DocumentAssociation workspaceId={workspaceId} selectedIds={docs.filter(d => d.selected).map(d => Number(d.document_id))} onAdded={loadDocuments} /></div>
       {/* Error alerts */}
-      {error && (
-        <div
-          className="rounded-2xl px-4 py-3 mb-4 flex items-center gap-3"
-          style={{ background: "#fee2e2", border: "1px solid #fca5a5" }}
-        >
-          <AlertTriangle size={18} color="#ef4444" />
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "#7f1d1d" }}>
-              Error
-            </div>
-            <div style={{ fontSize: 12, color: "#991b1b" }}>{error}</div>
-          </div>
-          <button
-            onClick={() => setError(null)}
-            className="ml-auto"
-            style={{ color: "#7f1d1d" }}
-          >
-            ×
-          </button>
-        </div>
-      )}
 
-      {uploadError && (
-        <div
-          className="rounded-2xl px-4 py-3 mb-4 flex items-center gap-3"
-          style={{ background: "#fee2e2", border: "1px solid #fca5a5" }}
-        >
-          <AlertTriangle size={18} color="#ef4444" />
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "#7f1d1d" }}>
-              Upload Error
-            </div>
-            <div style={{ fontSize: 12, color: "#991b1b" }}>{uploadError}</div>
-          </div>
-          <button
-            onClick={() => setUploadError(null)}
-            className="ml-auto"
-            style={{ color: "#7f1d1d" }}
-          >
-            ×
-          </button>
-        </div>
-      )}
+
+
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
@@ -321,8 +292,8 @@ export function Documents() {
         onClick={() => fileRef.current?.click()}
         className="rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer transition-all mb-6"
         style={{
-          border: `2px dashed ${dragging ? "#6366f1" : "var(--border)"}`,
-          background: dragging ? "#ede9fe" : "var(--card)",
+          border: `2px dashed ${dragging ? "var(--primary)" : "var(--border)"}`,
+          background: dragging ? "var(--muted)" : "var(--card)",
           padding: "36px 24px",
           pointerEvents: uploading || deleting ? "none" : "auto",
           opacity: uploading ? 0.6 : 1,
@@ -330,16 +301,16 @@ export function Documents() {
       >
         <div
           className="flex items-center justify-center rounded-2xl"
-          style={{ width: 56, height: 56, background: "#ede9fe" }}
+          style={{ width: 56, height: 56, background: "var(--muted)" }}
         >
-          <Upload size={24} color="#6366f1" />
+          <Upload size={24} color="var(--primary)" />
         </div>
         <div className="text-center">
           <div style={{ fontSize: 15, fontWeight: 600, color: "var(--foreground)" }}>
             {dragging ? "Thả file PDF vào đây" : "Kéo & thả file PDF"}
           </div>
           <div style={{ fontSize: 13, color: "var(--muted-foreground)", marginTop: 4 }}>
-            hoặc click để chọn file · Hỗ trợ nhiều file · Tối đa 50MB/file
+            hoặc click để chọn file · Hỗ trợ nhiều file · Mặc định 25MB/file
           </div>
         </div>
       </div>
@@ -364,26 +335,16 @@ export function Documents() {
             </button>
           )}
         </div>
-        <button
-          className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition-colors"
-          style={{
-            background: "var(--card)",
-            border: "1px solid var(--border)",
-            fontSize: 13,
-            color: "var(--muted-foreground)",
-          }}
-        >
-          <Filter size={15} /> Lọc
-        </button>
+        <select className="phase-input max-w-36" aria-label="Sắp xếp tài liệu" value={sort} onChange={e => setSort(e.target.value)}><option value="newest">Mới nhất</option><option value="name">Tên A–Z</option><option value="size">Dung lượng</option></select>
       </div>
 
       {/* Bulk actions */}
       {selectedCount > 0 && (
         <div
           className="flex items-center gap-3 rounded-xl px-4 py-3 mb-4"
-          style={{ background: "#ede9fe", border: "1px solid #c4b5fd" }}
+          style={{ background: "var(--muted)", border: "1px solid var(--border)" }}
         >
-          <span style={{ fontSize: 13, fontWeight: 500, color: "#4f46e5" }}>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "var(--foreground)" }}>
             {selectedCount} tài liệu được chọn
           </span>
           <button
@@ -392,12 +353,12 @@ export function Documents() {
             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors"
             style={{ background: "#ef4444", color: "#fff", fontSize: 13 }}
           >
-            <Trash2 size={13} /> Xóa đã chọn
+            <Trash2 size={13} /> {workspaceId ? "Gỡ khỏi góc" : "Xóa đã chọn"}
           </button>
           <button
             disabled={deleting}
             onClick={() => setDocs((prev) => prev.map((d) => ({ ...d, selected: false })))}
-            style={{ fontSize: 13, color: "#6366f1", marginLeft: "auto" }}
+            style={{ fontSize: 13, color: "var(--primary)", marginLeft: "auto" }}
           >
             Bỏ chọn
           </button>
@@ -407,7 +368,7 @@ export function Documents() {
       {/* Loading state */}
       {loading && !error ? (
         <div
-          className="rounded-2xl overflow-hidden"
+          className="rounded-2xl overflow-x-auto"
           style={{ background: "var(--card)", border: "1px solid var(--border)" }}
         >
           <div style={{ padding: "48px", textAlign: "center", color: "var(--muted-foreground)" }}>
@@ -418,7 +379,7 @@ export function Documents() {
         <>
           {/* Document table */}
           <div
-            className="rounded-2xl overflow-hidden"
+            className="rounded-2xl overflow-x-auto"
             style={{ background: "var(--card)", border: "1px solid var(--border)" }}
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -513,7 +474,7 @@ export function Documents() {
                     key={doc.document_id}
                     style={{
                       borderBottom: "1px solid var(--border)",
-                      background: doc.selected ? "#f5f3ff" : "transparent",
+                      background: doc.selected ? "var(--background)" : "transparent",
                       transition: "background 0.15s",
                     }}
                     className="hover:bg-muted/30"
@@ -531,9 +492,9 @@ export function Documents() {
                       <div className="flex items-center gap-3">
                         <div
                           className="flex items-center justify-center rounded-lg shrink-0"
-                          style={{ width: 34, height: 34, background: "#ede9fe" }}
+                          style={{ width: 34, height: 34, background: "var(--muted)" }}
                         >
-                          <FileText size={16} color="#6366f1" />
+                          <FileText size={16} color="var(--primary)" />
                         </div>
                         <span
                           style={{
@@ -543,6 +504,7 @@ export function Documents() {
                           }}
                         >
                           {doc.filename}
+                          <span className="block text-xs text-muted-foreground">{doc.workspaces?.map(w => w.name).join(", ") || "Chưa gán góc học tập"}</span>
                         </span>
                       </div>
                     </td>
@@ -569,9 +531,9 @@ export function Documents() {
                         className="flex items-center gap-1.5 w-fit rounded-full px-2.5 py-1"
                         style={{
                           fontSize: 12,
-                          color: doc.status === "ready" ? "#10b981" : "#f59e0b",
+                          color: statusColor[doc.status].color,
                           background:
-                            doc.status === "ready" ? "#d1fae5" : "#fef3c7",
+                            statusColor[doc.status].bg,
                         }}
                       >
                         {doc.status === "ready" ? (
@@ -579,7 +541,7 @@ export function Documents() {
                         ) : (
                           <Clock size={14} />
                         )}
-                        {doc.status === "ready" ? "Sẵn sàng" : "Đang xử lý"}
+                        {statusLabel[doc.status]}
                       </span>
                     </td>
                     <td style={{ padding: "12px 16px" }}>
@@ -604,7 +566,7 @@ export function Documents() {
                           onClick={() => setDeleteTargets([doc.document_id])}
                           disabled={uploading || deleting}
                           className="p-1.5 rounded-lg transition-colors hover:bg-red-50"
-                          title="Xóa"
+                          title={workspaceId ? "Gỡ khỏi góc" : "Xóa vĩnh viễn khỏi kho"}
                         >
                           <Trash2 size={15} color="#ef4444" />
                         </button>
@@ -680,7 +642,7 @@ export function Documents() {
                 marginBottom: 8,
               }}
             >
-              Xóa {deleteTargets.length} tài liệu?
+              {workspaceId ? "Gỡ khỏi góc" : "Xóa vĩnh viễn"} {deleteTargets.length} tài liệu?
             </h3>
             <p
               style={{
@@ -689,7 +651,7 @@ export function Documents() {
                 marginBottom: 20,
               }}
             >
-              Hành động này không thể hoàn tác. Tài liệu sẽ bị xóa vĩnh viễn khỏi kho kiến thức.
+              {workspaceId ? "Chỉ gỡ liên kết khỏi góc hiện tại. PDF, embedding và các góc khác được giữ nguyên." : "Xóa vĩnh viễn PDF, embedding và liên kết trong tất cả góc học tập. Lịch sử vẫn giữ nội dung; nguồn đã xóa không thể mở lại."}
             </p>
             <ul className="mb-4 max-h-40 overflow-y-auto text-sm">
               {docs.filter(d => deleteTargets.includes(d.document_id)).map(d => (

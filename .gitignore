@@ -5,6 +5,7 @@ RAG_Frontend/node_modules/
 **/__pycache__/
 **/*.pyc
 .venv/
+.venv-local/
 venv/
 hf_cache
 

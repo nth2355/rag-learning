@@ -24,6 +24,12 @@ class Document(BaseModel):
         nullable=False
     )
 
+    content_hash = Column(
+        String(64),
+        nullable=True,
+        index=True
+    )
+
     status = Column(
         String,
         default="indexed",
