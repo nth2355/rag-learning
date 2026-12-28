@@ -26,7 +26,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
       </button>
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-ai-bg text-primary">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-ai-bg text-primary-text">
             <Sparkles size={24} strokeWidth={1.75} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>

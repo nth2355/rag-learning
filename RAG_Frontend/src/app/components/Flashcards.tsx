@@ -130,7 +130,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   const progress = statuses.filter((s) => s !== "unseen").length;
 
   const topicColors: Record<string, { bg: string; color: string }> = {
-    Thuật: { bg: "var(--muted)", color: "var(--primary)" },
+    Thuật: { bg: "var(--muted)", color: "var(--primary-text)" },
     "Cấu trúc": { bg: "var(--muted)", color: "var(--muted-foreground)" },
     "Machine Learning": { bg: "var(--success-bg)", color: "var(--success)" },
     Python: { bg: "var(--warning-bg)", color: "var(--warning)" },
@@ -162,7 +162,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
           <div className="rounded-2xl p-5" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
             <div className="flex items-center justify-between mb-3">
               <label style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)" }}>Số thẻ</label>
-              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary)", background: "var(--muted)" }}>{numCards}</span>
+              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-text)", background: "var(--muted)" }}>{numCards}</span>
             </div>
             <input type="range" min={5} max={30} value={numCards} onChange={(e) => setNumCards(Number(e.target.value))} className="w-full" style={{ accentColor: "var(--primary)" }} />
             <div className="flex justify-between mt-1">
@@ -188,7 +188,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   if (stage === "study") {
     const card = cards[current];
     if (!card) return null;
-    const topic = topicColors[card.topic] ?? { bg: "var(--muted)", color: "var(--primary)" };
+    const topic = topicColors[card.topic] ?? { bg: "var(--muted)", color: "var(--primary-text)" };
 
     return (
       <div className={`${focusMode ? "fixed inset-0 z-40 overflow-y-auto bg-background" : ""} p-6 flex flex-col items-center`} style={{ minHeight: focusMode ? "100vh" : "calc(100vh - 60px)" }}>

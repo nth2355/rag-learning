@@ -9,7 +9,13 @@
   --toastify-toast-bd-radius: 12px;
   --toastify-z-index: 10000;
 }
-.Toastify__toast { border: 1px solid var(--border); overflow-wrap: anywhere; font-size: 14px; background: var(--card); color: var(--foreground); }
+.Toastify__toast, .Toastify__toast-theme--colored.Toastify__toast { border: 1px solid var(--border); overflow-wrap: anywhere; font-size: 14px; background: var(--card); color: var(--foreground); }
+.Toastify__toast--success .Toastify__toast-icon { color: var(--success); }
+.Toastify__toast--error .Toastify__toast-icon { color: var(--error); }
+.Toastify__toast--warning .Toastify__toast-icon { color: var(--warning); }
+.Toastify__toast--info .Toastify__toast-icon { color: var(--information); }
+.Toastify__toast-icon svg { fill: currentColor; }
+.Toastify__close-button { color: var(--foreground); }
 .Toastify__toast-container { max-width: calc(100vw - 16px); }
 @media (prefers-reduced-motion: reduce) {
   .Toastify__toast { animation-duration: 1ms !important; }

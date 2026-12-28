@@ -206,7 +206,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>
                 Bài quiz chưa hoàn thành
               </div>
-              <div style={{ fontSize: 12, color: "var(--primary)" }}>
+              <div style={{ fontSize: 12, color: "var(--primary-text)" }}>
                 Câu {current + 1}/{quizSet.items.length} · {answers.filter(a => a !== null).length} đã trả lời
               </div>
             </div>
@@ -247,7 +247,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
           <div className="rounded-2xl p-5" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
             <div className="flex items-center justify-between mb-3">
               <label style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)" }}>Số câu hỏi</label>
-              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary)", background: "var(--muted)" }}>{numQuestions}</span>
+              <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-text)", background: "var(--muted)" }}>{numQuestions}</span>
             </div>
             <input
               type="range"
@@ -379,7 +379,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               className="flex items-center justify-center rounded-xl shrink-0"
               style={{ width: 32, height: 32, background: "var(--muted)" }}
             >
-              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--primary)" }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-text)" }}>
                 Q{current + 1}
               </span>
             </div>
@@ -625,7 +625,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
             background: "var(--primary-foreground)",
             fontSize: 14,
             fontWeight: 600,
-            color: "var(--primary)",
+            color: "var(--primary-text)",
           }}
         >
           {pct >= 80

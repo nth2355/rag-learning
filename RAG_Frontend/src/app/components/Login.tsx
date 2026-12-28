@@ -75,7 +75,7 @@ export function Login() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-[var(--primary)] py-2.5 text-sm font-weight-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+            className="w-full rounded-md bg-[var(--primary)] py-2.5 text-sm font-weight-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
           >
             {isSubmitting ? "Đang xác thực..." : "Đăng Nhập"}
           </button>

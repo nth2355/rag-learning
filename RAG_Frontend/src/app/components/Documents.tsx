@@ -357,7 +357,7 @@ export function Documents() {
           <button
             disabled={deleting}
             onClick={() => setDocs((prev) => prev.map((d) => ({ ...d, selected: false })))}
-            style={{ fontSize: 13, color: "var(--primary)", marginLeft: "auto" }}
+            style={{ fontSize: 13, color: "var(--primary-text)", marginLeft: "auto" }}
           >
             Bỏ chọn
           </button>

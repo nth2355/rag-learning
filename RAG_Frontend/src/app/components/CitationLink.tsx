@@ -41,7 +41,7 @@ export function CitationLink({ citation }: { citation: { deleted?: boolean; docu
   };
   const page = Number.isInteger(citation.page) && citation.page > 0 ? citation.page : 1;
   return <>
-    <button type="button" onClick={open} disabled={loading || citation.deleted} className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-left text-xs underline transition-colors duration-150" style={{ color: "var(--primary)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
+    <button type="button" onClick={open} disabled={loading || citation.deleted} className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-left text-xs underline transition-colors duration-150" style={{ color: "var(--primary-text)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
       <Quote size={14} strokeWidth={1.75} />
       {loading ? "Đang mở nguồn..." : `${citation.source_marker ? `[${citation.source_marker}] ` : ""}${citation.filename} · tr.${page}${citation.deleted ? " · Nguồn đã xóa" : ""}`}
     </button>

@@ -32,7 +32,7 @@ const ACTIVITY_META: Record<
   ActivityType,
   { icon: React.ElementType; color: string; label: string }
 > = {
-  chat: { icon: MessageSquare, color: "var(--primary)", label: "Chat với AI" },
+  chat: { icon: MessageSquare, color: "var(--primary-text)", label: "Chat với AI" },
   upload: { icon: Upload, color: "var(--muted-foreground)", label: "Upload tài liệu" },
   delete: { icon: Trash2, color: "var(--error)", label: "Xóa tài liệu" },
   quiz_complete: { icon: CheckCircle, color: "var(--muted-foreground)", label: "Hoàn thành quiz" },
@@ -41,7 +41,7 @@ const ACTIVITY_META: Record<
 };
 
 const quickActions = [
-  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "var(--primary)" },
+  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "var(--primary-text)" },
   { to: "/chat", label: "Chat với AI", desc: "Hỏi đáp về tài liệu", icon: MessageSquare, color: "var(--muted-foreground)" },
   { to: "/summarize", label: "Tóm tắt", desc: "Tạo tóm tắt nhanh", icon: AlignLeft, color: "var(--muted-foreground)" },
   { to: "/quiz", label: "Tạo quiz", desc: "Kiểm tra kiến thức", icon: HelpCircle, color: "var(--muted-foreground)" },
@@ -59,7 +59,7 @@ function useStatCards(
       label: "Tài liệu đã upload",
       value: docsCount,
       icon: FileText,
-      color: "var(--primary)",
+      color: "var(--primary-text)",
       bg: "var(--muted)",
     },
     {
@@ -100,8 +100,8 @@ export function Dashboard() {
     stats.totalFlashcards,
   );
 
-  statCards.push({ label: "Cuộc hội thoại", value: stats.totalConversations || 0, icon: MessageSquare, color: "var(--primary)", bg: "var(--muted)" });
-  if (!workspaceId) statCards.push({ label: "Góc học tập", value: stats.totalWorkspaces || 0, icon: BookOpen, color: "var(--primary)", bg: "var(--muted)" });
+  statCards.push({ label: "Cuộc hội thoại", value: stats.totalConversations || 0, icon: MessageSquare, color: "var(--primary-text)", bg: "var(--muted)" });
+  if (!workspaceId) statCards.push({ label: "Góc học tập", value: stats.totalWorkspaces || 0, icon: BookOpen, color: "var(--primary-text)", bg: "var(--muted)" });
   // 5 most recent documents from the backend list
   const recentDocs = documentsList.slice(0, 5);
 
@@ -121,13 +121,13 @@ export function Dashboard() {
         style={{ background: "var(--primary)", border: "1px solid var(--primary-hover)" }}
       >
         <div className="relative z-10">
-          <div style={{ fontSize: 13, color: "var(--primary-foreground)", opacity: 0.82, marginBottom: 4 }}>
+          <div style={{ fontSize: 13, color: "var(--primary-foreground)", opacity: 1, marginBottom: 4 }}>
             Chào mừng trở lại
           </div>
           <h2 style={{ fontSize: 28, fontWeight: 700, color: "var(--primary-foreground)", marginBottom: 8 }}>
             Hôm nay bạn muốn học gì?
           </h2>
-          <p style={{ fontSize: 14, color: "var(--primary-foreground)", opacity: 0.86, marginBottom: 16 }}>
+          <p style={{ fontSize: 14, color: "var(--primary-foreground)", opacity: 1, marginBottom: 16 }}>
             {documentsList.length > 0
               ? `Bạn có ${documentsList.length} tài liệu trong kho kiến thức. Hãy bắt đầu học nhé!`
               : "Hãy upload tài liệu đầu tiên để bắt đầu hành trình học tập!"}
@@ -137,7 +137,7 @@ export function Dashboard() {
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 transition-all"
             style={{
               background: "var(--primary-foreground)",
-              color: "var(--primary)",
+              color: "var(--primary-text)",
               fontSize: 14,
               fontWeight: 500,
               border: "1px solid var(--primary-foreground)",
@@ -242,23 +242,13 @@ export function Dashboard() {
           ) : (
             <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={stats.chartData} margin={{ top: 5, right: 0, bottom: 0, left: -20 }}>
-                <defs>
-                  <linearGradient id="gQ" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gQz" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--muted-foreground)" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="var(--muted-foreground)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
                 <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                 />
-                <Area type="monotone" dataKey="questions" stroke="var(--primary)" strokeWidth={2} fill="url(#gQ)" name="Câu hỏi" />
-                <Area type="monotone" dataKey="quizzes" stroke="var(--muted-foreground)" strokeWidth={2} fill="url(#gQz)" name="Quiz" />
+                <Area type="monotone" dataKey="questions" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.12} name="Câu hỏi" />
+                <Area type="monotone" dataKey="quizzes" stroke="var(--muted-foreground)" strokeWidth={2} fill="var(--muted-foreground)" fillOpacity={0.08} name="Quiz" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -337,7 +327,7 @@ export function Dashboard() {
           <Link
             to={scoped("/documents")}
             className="flex items-center gap-1 transition-colors"
-            style={{ fontSize: 13, color: "var(--primary)", fontWeight: 500 }}
+            style={{ fontSize: 13, color: "var(--primary-text)", fontWeight: 500 }}
           >
             Xem tất cả <ArrowRight size={14} />
           </Link>
@@ -349,7 +339,7 @@ export function Dashboard() {
           >
             <FileText size={32} style={{ opacity: 0.25, marginBottom: 8 }} />
             Chưa có tài liệu nào.{" "}
-            <Link to={scoped("/documents")} style={{ color: "var(--primary)", fontWeight: 500 }}>
+            <Link to={scoped("/documents")} style={{ color: "var(--primary-text)", fontWeight: 500 }}>
               Upload ngay
             </Link>
           </div>

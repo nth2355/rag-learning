@@ -20,7 +20,7 @@ export function LearningHistory() {
   if (quiz || cards) return <div><button className="phase-button m-4" onClick={() => { setQuiz(null); setCards(null); setRevision(r => r + 1); }}>Trở về lịch sử</button>{quiz ? <Quiz key={quiz.id} savedSet={quiz} /> : <Flashcards key={cards!.id} savedSet={cards!} />}</div>;
   return <div className="p-4 sm:p-6 space-y-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2>Lịch sử học tập</h2><div className="flex max-w-full gap-2 overflow-x-auto" aria-label="Bộ lọc lịch sử">{[
     ["all","Tất cả"],["quiz","Quiz"],["summary","Tóm tắt"],["flashcard","Flashcard"],["chat","Hỏi đáp"]
-  ].map(([value,label]) => <button key={value} onClick={() => setActivityFilter(value as typeof activityFilter)} className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${activityFilter === value ? "border-primary bg-selected text-primary" : "border-border bg-card text-muted-foreground"}`}>{label}</button>)}</div></div>
+  ].map(([value,label]) => <button key={value} onClick={() => setActivityFilter(value as typeof activityFilter)} className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${activityFilter === value ? "border-primary bg-selected text-primary-text" : "border-border bg-card text-muted-foreground"}`}>{label}</button>)}</div></div>
     {!workspaceId && <label className="flex gap-2"><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />Chỉ hiển thị lịch sử chưa gán góc học tập</label>}
 
     {!history && !error && <p role="status">Đang tải lịch sử...</p>}
