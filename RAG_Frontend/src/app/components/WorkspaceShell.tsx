@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useParams } from "react-router";
 import { AppContext, useApp, ChatMessage } from "../context/AppContext";
 import { Workspace, DocumentInfo, DashboardStats, getWorkspace, listDocuments, getDashboardStats } from "../services/api";
+import { ClipboardList, FileText, FolderOpen, History, Layers, LayoutDashboard, MessageSquare, Sparkles } from "lucide-react";
+import type { ElementType } from "react";
 
 export function WorkspaceShell() {
   const { workspaceId } = useParams();
@@ -28,15 +30,24 @@ function WorkspaceScope({ id }: { id: number }) {
   }, [id]);
   useEffect(() => { refreshStats(); }, [location.pathname, refreshStats]);
   if (loading) return <p className="p-6" role="status">Đang tải góc học tập...</p>;
-  if (!workspace) return <p className="p-6 text-red-700" role="alert">{error || "Không tìm thấy góc học tập."}</p>;
+  if (!workspace) return <p className="p-6 text-error" role="alert">{error || "Không tìm thấy góc học tập."}</p>;
   const ready = docs.filter(d => ["ready", "indexed"].includes(d.status || "ready"));
   const selectedDoc = selected.length === 1 ? docs.find(d => Number(d.document_id) === selected[0])?.filename || "Tất cả tài liệu" : "Tất cả tài liệu";
   return <AppContext.Provider value={{ ...outer, workspaceId: id, workspaceName: workspace.name, documentsList: ready, loadingDocuments: false,
     dataError: error,
     selectedDoc, setSelectedDoc: name => setSelected(name === "Tất cả tài liệu" ? [] : ready.filter(d => d.filename === name).map(d => Number(d.document_id))),
     selectedDocumentIds: selected, setSelectedDocumentIds: setSelected, refreshDocuments, stats, refreshStats, chatHistory, setChatHistory }}>
-    <div className="p-4 border-b bg-card space-y-3"><h2 className="break-words">{workspace.name}</h2><p className="text-sm text-muted-foreground">{workspace.description}</p>
-      <nav className="flex flex-wrap gap-2" aria-label="Chức năng góc học tập">{[["", "Tổng quan"], ["documents", "Tài liệu"], ["chat", "Chat AI"], ["summarize", "Tóm tắt"], ["quiz", "Quiz"], ["flashcards", "Flashcard"], ["history", "Lịch sử"]].map(([path, name]) => <NavLink key={path} end to={`/workspaces/${id}${path ? `/${path}` : ""}`} className={({ isActive }) => `rounded-lg px-3 py-2 text-sm ${isActive ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{name}</NavLink>)}</nav>
+    <div className="border-b bg-card px-4 sm:px-6 pt-4">
+      <div className="flex items-start gap-3 pb-3 min-w-0"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ai-bg text-primary"><FolderOpen size={20} strokeWidth={1.75} /></div><div className="min-w-0"><h2 className="break-words text-xl">{workspace.name}</h2>{workspace.description && <p className="mt-1 text-sm text-muted-foreground break-words">{workspace.description}</p>}</div></div>
+      <nav className="flex gap-1 overflow-x-auto" aria-label="Chức năng góc học tập">{([
+        ["", "Tổng quan", LayoutDashboard],
+        ["documents", "Tài liệu", FileText],
+        ["chat", "Chat AI", MessageSquare],
+        ["summarize", "Tóm tắt", Sparkles],
+        ["quiz", "Quiz", ClipboardList],
+        ["flashcards", "Flashcard", Layers],
+        ["history", "Lịch sử", History],
+      ] as [string, string, ElementType][]).map(([path, name, Icon]) => <NavLink key={String(path)} end to={`/workspaces/${id}${path ? `/${String(path)}` : ""}`} className={({ isActive }) => `flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm transition-colors duration-150 ${isActive ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}><Icon size={16} strokeWidth={1.75} />{name}</NavLink>)}</nav>
 
     </div><Outlet key={location.pathname} />
   </AppContext.Provider>;

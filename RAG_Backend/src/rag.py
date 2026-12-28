@@ -120,11 +120,13 @@ def fetch_all_chunks(filters=None, collection_name=None):
 
 @lru_cache(maxsize=1)
 def _jinja_env():
-    return Environment(
+    env = Environment(
         loader=FileSystemLoader(str(PROMPTS_DIR)),
         autoescape=False, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
     )
+    env.policies["json.dumps_kwargs"] = {"sort_keys": True, "ensure_ascii": False}
+    return env
 
 def render_prompt(template_name, **context):
     return _jinja_env().get_template(template_name).render(**context)
@@ -143,7 +145,7 @@ def format_citations(chunks):
         for i, c in enumerate(chunks, start=1)
     ]
 
-def answer(question, k=None, filters=None, collection_name=None, conversation_history=None):
+def answer_phase2(question, k=None, filters=None, collection_name=None, conversation_history=None):
     history = conversation_history or []
     retrieval_query = question
     if history:
@@ -172,7 +174,7 @@ def answer(question, k=None, filters=None, collection_name=None, conversation_hi
             answer="Tôi không đủ thông tin ngữ cảnh được cung cấp để trả lời."
         )
     prompt = render_prompt(
-        ANSWER_TEMPLATE,
+        "answer_phase2.jinja2",
         question=question,
         chunks=chunks,
         conversation_history=history,
@@ -186,3 +188,34 @@ def answer(question, k=None, filters=None, collection_name=None, conversation_hi
         citations=format_citations(chunks),
         chunks=chunks
     )
+
+
+def answer(question, k=None, filters=None, collection_name=None, conversation_history=None, memory_context=None):
+    if not settings.context_enabled:
+        return answer_phase2(question, k, filters, collection_name, conversation_history)
+    from .context_budget import assemble, event
+    from .conversation_memory import Context
+    from .context_resolution import assess
+    context = memory_context or assess(question, Context(recent=conversation_history or []))
+    query = context.retrieval_query or question
+    retrieval_k = k or settings.generation_retrieval_k
+    # Reranking is unchanged; optional context only affects the retrieval query.
+    try:
+        chunks = retrieve(query, k=retrieval_k, filters=filters, collection_name=collection_name)
+    except Exception as exc:
+        raise RuntimeError("Không thể truy xuất tài liệu. Hãy kiểm tra embedding và Qdrant rồi thử lại.") from exc
+    system = render_prompt("answer_system.jinja2")
+    prompt, chunks = assemble(question, system, lambda **kw: render_prompt(ANSWER_TEMPLATE, **kw),
+                             chunks, context.recent, context.summary, context.recalled, context.dependent)
+    if not chunks:
+        event("no_evidence")
+        return RagAnswer(question=question, answer="Tài liệu trong phạm vi hiện tại chưa cung cấp đủ thông tin để trả lời. Bạn có thể bổ sung tài liệu hoặc làm rõ câu hỏi nhé.")
+    output = invoke_llm(prompt, system=system, max_output_tokens=settings.context_output_tokens)
+    # Generated markers must refer to evidence actually included in this prompt.
+    import re
+    valid = {f"S{i}" for i in range(1, len(chunks) + 1)}
+    markers = set(re.findall(r"\[(S\d+)\]", output))
+    if not markers <= valid:
+        event("invalid_citation")
+        raise RuntimeError("Mô hình trả về nguồn trích dẫn không hợp lệ. Vui lòng thử lại.")
+    return RagAnswer(question=question, answer=output.strip(), citations=format_citations(chunks), chunks=chunks)

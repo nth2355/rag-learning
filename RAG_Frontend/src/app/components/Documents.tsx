@@ -4,12 +4,11 @@ import { DocumentAssociation } from "./DocumentAssociation";
 import { detachDocument } from "../services/api";
 import { useState, useRef, useEffect } from "react";
 import {
-  Upload,
+  CloudUpload,
   FileText,
   Trash2,
   Search,
   Filter,
-  MoreVertical,
   CheckCircle,
   AlertCircle,
   Clock,
@@ -37,9 +36,9 @@ interface Document extends DocumentInfo {
 }
 
 const statusIcon = {
-  ready: <CheckCircle size={14} color="#10b981" />,
-  processing: <Clock size={14} color="#f59e0b" />,
-  error: <AlertCircle size={14} color="#ef4444" />,
+  ready: <CheckCircle size={14} color="var(--success)" />,
+  processing: <Clock size={14} color="var(--warning)" />,
+  error: <AlertCircle size={14} color="var(--error)" />,
 };
 
 const statusLabel = {
@@ -49,9 +48,9 @@ const statusLabel = {
 };
 
 const statusColor = {
-  ready: { color: "#10b981", bg: "#d1fae5" },
-  processing: { color: "#f59e0b", bg: "#fef3c7" },
-  error: { color: "#ef4444", bg: "#fee2e2" },
+  ready: { color: "var(--success)", bg: "var(--success-bg)" },
+  processing: { color: "var(--warning)", bg: "var(--warning-bg)" },
+  error: { color: "var(--error)", bg: "var(--error-bg)" },
 };
 
 export function Documents() {
@@ -262,7 +261,7 @@ export function Documents() {
           className="flex items-center gap-2 rounded-xl px-4 py-2 transition-all"
           style={{
             background: uploading ? "var(--muted)" : "var(--primary)",
-            color: uploading ? "var(--muted-foreground)" : "#fff",
+            color: uploading ? "var(--muted-foreground)" : "var(--primary-foreground)",
             fontSize: 14,
             fontWeight: 500,
             cursor: uploading ? "not-allowed" : "pointer",
@@ -303,7 +302,7 @@ export function Documents() {
           className="flex items-center justify-center rounded-2xl"
           style={{ width: 56, height: 56, background: "var(--muted)" }}
         >
-          <Upload size={24} color="var(--primary)" />
+          <CloudUpload size={24} strokeWidth={1.75} color="var(--primary)" />
         </div>
         <div className="text-center">
           <div style={{ fontSize: 15, fontWeight: 600, color: "var(--foreground)" }}>
@@ -351,7 +350,7 @@ export function Documents() {
             onClick={() => setDeleteTargets(docs.filter(d => d.selected).map(d => d.document_id))}
             disabled={uploading || deleting || loading}
             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors"
-            style={{ background: "#ef4444", color: "#fff", fontSize: 13 }}
+            style={{ background: "var(--error)", color: "var(--destructive-foreground)", fontSize: 13 }}
           >
             <Trash2 size={13} /> {workspaceId ? "Gỡ khỏi góc" : "Xóa đã chọn"}
           </button>
@@ -565,10 +564,10 @@ export function Documents() {
                         <button
                           onClick={() => setDeleteTargets([doc.document_id])}
                           disabled={uploading || deleting}
-                          className="p-1.5 rounded-lg transition-colors hover:bg-red-50"
+                          className="p-1.5 rounded-lg transition-colors hover:bg-error-bg"
                           title={workspaceId ? "Gỡ khỏi góc" : "Xóa vĩnh viễn khỏi kho"}
                         >
-                          <Trash2 size={15} color="#ef4444" />
+                          <Trash2 size={15} color="var(--error)" />
                         </button>
                       </div>
                     </td>
@@ -616,7 +615,7 @@ export function Documents() {
       {deleteTargets.length > 0 && (
         <div
           className="fixed inset-0 flex items-center justify-center z-50"
-          style={{ background: "rgba(0,0,0,0.4)" }}
+          style={{ background: "var(--scrim)" }}
           onClick={() => { if (!deleting) setDeleteTargets([]); }}
         >
           <div
@@ -629,9 +628,9 @@ export function Documents() {
           >
             <div
               className="flex items-center justify-center mb-4"
-              style={{ width: 48, height: 48, background: "#fee2e2", borderRadius: 12 }}
+              style={{ width: 48, height: 48, background: "var(--error-bg)", borderRadius: 12 }}
             >
-              <Trash2 size={22} color="#ef4444" />
+              <Trash2 size={22} color="var(--error)" />
             </div>
             <h3
               id="delete-documents-title"
@@ -677,7 +676,7 @@ export function Documents() {
                 onClick={handleDelete}
                 disabled={deleting}
                 className="flex-1 rounded-xl py-2.5 transition-colors"
-                style={{ background: "#ef4444", color: "#fff", fontSize: 14, fontWeight: 500 }}
+                style={{ background: "var(--error)", color: "var(--destructive-foreground)", fontSize: 14, fontWeight: 500 }}
               >
                 {deleting ? "Đang xóa..." : `Xóa ${deleteTargets.length} tài liệu`}
               </button>

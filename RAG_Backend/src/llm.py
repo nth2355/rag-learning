@@ -2,7 +2,9 @@ from .config import settings
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from functools import lru_cache
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
+from time import perf_counter
+from .context_budget import request_tokens, estimate_tokens, record_call
 
 
 def normalize_llm_content(content):
@@ -50,6 +52,7 @@ def _build_gemini():
         model=settings.gemini_model,
         temperature=settings.llm_temperature,
         google_api_key=settings.google_api_key,
+        max_retries=0,
     )
 
 def _build_vllm():
@@ -80,19 +83,38 @@ def get_llm(provider=None):
 
 
 
-def invoke_llm(prompt, provider=None):
+def invoke_llm(prompt, provider=None, *, system="", max_output_tokens=None, purpose="generation"):
+    limit = max_output_tokens or settings.context_output_tokens
+    estimated_input = request_tokens(prompt, system)
+    if max_output_tokens is not None and estimated_input + limit > settings.context_window_tokens:
+        raise ValueError("Yêu cầu vượt giới hạn ngữ cảnh của mô hình.")
+    started = perf_counter()
+    usage = None
+    output = ""
+    status = "error"
     print("=" * 50)
     print("PROMPT LENGTH:", len(prompt))
     print("=" * 50)
 
     try:
-        response = get_llm(provider).invoke(
-            [HumanMessage(content=prompt)]
-        )
+        messages = ([SystemMessage(content=system)] if system else []) + [HumanMessage(content=prompt)]
+        model = get_llm(provider)
+        selected_provider = provider or settings.llm_provider
+        kwargs = {"max_output_tokens": limit} if selected_provider == "gemini" else {"max_tokens": limit}
+        if max_output_tokens is None:
+            kwargs = {}  # Preserve existing summary/quiz/flashcard provider behavior.
+        elif purpose in {"rewrite", "summary"} and selected_provider == "gemini" and settings.gemini_model.startswith("gemini-2.5"):
+            kwargs["thinking_budget"] = 0
+        response = model.invoke(messages, **kwargs)
+        raw_usage = getattr(response, "usage_metadata", None)
+        if isinstance(raw_usage, dict) and all(isinstance(raw_usage.get(k), int) for k in ("input_tokens", "output_tokens", "total_tokens")):
+            usage = {k: raw_usage[k] for k in ("input_tokens", "output_tokens", "total_tokens")}
 
         text = normalize_llm_content(response.content)
         if not text:
             raise RuntimeError("Mô hình không trả về nội dung văn bản.")
+        output = text
+        status = "ok"
         return text
 
     except Exception as e:
@@ -117,3 +139,8 @@ def invoke_llm(prompt, provider=None):
             )
 
         raise RuntimeError("Không thể gọi mô hình AI. Kiểm tra kết nối và cấu hình nhà cung cấp.") from e
+
+    finally:
+        record_call({"purpose": purpose, "status": status, "estimated_input_tokens": estimated_input,
+                     "estimated_output_tokens": estimate_tokens(output), "provider_usage": usage,
+                     "latency_ms": round((perf_counter() - started) * 1000, 2)})

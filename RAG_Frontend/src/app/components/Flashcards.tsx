@@ -8,7 +8,7 @@ import {
   CheckCircle,
   ChevronDown,
   ChevronLeft,
-  CreditCard,
+  Layers,
   Eye,
   Loader2,
   RefreshCw,
@@ -16,7 +16,9 @@ import {
   Shuffle,
   Sparkles,
   Trophy,
-  XCircle
+  XCircle,
+  Maximize2,
+  Minimize2
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -42,6 +44,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   const [flipped, setFlipped] = useState(false);
   const [shuffled, setShuffled] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
   const [error, setError] = useNotificationState<string | null>(null);
 
   const cards = flashcardSet?.cards || [];
@@ -129,9 +132,9 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   const topicColors: Record<string, { bg: string; color: string }> = {
     Thuật: { bg: "var(--muted)", color: "var(--primary)" },
     "Cấu trúc": { bg: "var(--muted)", color: "var(--muted-foreground)" },
-    "Machine Learning": { bg: "#d1fae5", color: "#10b981" },
-    Python: { bg: "#fef3c7", color: "#f59e0b" },
-    "Hệ điều": { bg: "#fee2e2", color: "#ef4444" },
+    "Machine Learning": { bg: "var(--success-bg)", color: "var(--success)" },
+    Python: { bg: "var(--warning-bg)", color: "var(--warning)" },
+    "Hệ điều": { bg: "var(--error-bg)", color: "var(--error)" },
   };
 
   if (stage === "config") {
@@ -144,7 +147,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             className="flex items-center justify-center mx-auto mb-4 rounded-2xl"
             style={{ width: 64, height: 64, background: "var(--muted)" }}
           >
-            <CreditCard size={28} color="var(--primary)" />
+            <Layers size={28} strokeWidth={1.75} color="var(--primary)" />
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 700, color: "var(--foreground)", marginBottom: 8 }}>Tạo Flashcard</h2>
           <p style={{ fontSize: 14, color: "var(--muted-foreground)" }}>Ôn tập chủ động với flashcard được tạo từ tài liệu</p>
@@ -172,7 +175,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             onClick={generate}
             disabled={documentsList.length === 0 || loading}
             className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 transition-all"
-            style={{ background: documentsList.length > 0 && !loading ? "var(--primary)" : "var(--muted)", color: documentsList.length > 0 && !loading ? "#fff" : "var(--muted-foreground)", fontSize: 15, fontWeight: 600, cursor: documentsList.length > 0 && !loading ? "pointer" : "not-allowed" }}
+            style={{ background: documentsList.length > 0 && !loading ? "var(--primary)" : "var(--muted)", color: documentsList.length > 0 && !loading ? "var(--primary-foreground)" : "var(--muted-foreground)", fontSize: 15, fontWeight: 600, cursor: documentsList.length > 0 && !loading ? "pointer" : "not-allowed" }}
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
             {loading ? "Đang tạo flashcard..." : "Tạo flashcard"}
@@ -188,20 +191,21 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
     const topic = topicColors[card.topic] ?? { bg: "var(--muted)", color: "var(--primary)" };
 
     return (
-      <div className="p-6 flex flex-col items-center" style={{ minHeight: "calc(100vh - 60px)" }}>
+      <div className={`${focusMode ? "fixed inset-0 z-40 overflow-y-auto bg-background" : ""} p-6 flex flex-col items-center`} style={{ minHeight: focusMode ? "100vh" : "calc(100vh - 60px)" }}>
+        <div className="mb-4 flex w-full max-w-xl justify-end"><button type="button" onClick={() => setFocusMode(value => !value)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" aria-label={focusMode ? "Thoát chế độ tập trung" : "Mở chế độ tập trung"}>{focusMode ? <Minimize2 size={16} strokeWidth={1.75} /> : <Maximize2 size={16} strokeWidth={1.75} />}{focusMode ? "Thoát tập trung" : "Chế độ tập trung"}</button></div>
 
         {/* Stats bar */}
         <div className="flex items-center gap-6 mb-6 w-full max-w-xl">
           <div className="flex items-center gap-1.5">
-            <CheckCircle size={14} color="#10b981" />
-            <span style={{ fontSize: 13, color: "#10b981", fontWeight: 600 }}>{knowCount} Đã biết</span>
+            <CheckCircle size={14} color="var(--success)" />
+            <span style={{ fontSize: 13, color: "var(--success)", fontWeight: 600 }}>{knowCount} Đã biết</span>
           </div>
           <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: "var(--muted)" }}>
             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(progress / cards.length) * 100}%`, background: "var(--primary)" }} />
           </div>
           <div className="flex items-center gap-1.5">
-            <XCircle size={14} color="#ef4444" />
-            <span style={{ fontSize: 13, color: "#ef4444", fontWeight: 600 }}>{reviewCount} Cần ôn</span>
+            <XCircle size={14} color="var(--error)" />
+            <span style={{ fontSize: 13, color: "var(--error)", fontWeight: 600 }}>{reviewCount} Cần ôn</span>
           </div>
         </div>
 
@@ -224,13 +228,13 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             {/* Front */}
             <div
               className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-8"
-              style={{ background: "var(--card)", border: "1px solid var(--border)", backfaceVisibility: "hidden", boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}
+              style={{ background: "var(--card)", border: "1px solid var(--border)", backfaceVisibility: "hidden" }}
             >
               <span className="rounded-full px-3 py-1 mb-4" style={{ fontSize: 11, ...topic, fontWeight: 600 }}>{card.topic}</span>
               <p style={{ fontSize: 18, fontWeight: 600, color: "var(--foreground)", textAlign: "center", lineHeight: 1.5 }}>{card.front}</p>
               {showHint && (
-                <div className="mt-4 rounded-xl px-4 py-2" style={{ background: "#fef3c7", border: "1px solid #fde68a" }}>
-                  <p style={{ fontSize: 13, color: "#92400e" }}>💡 {card.hint}</p>
+                <div className="mt-4 rounded-xl px-4 py-2" style={{ background: "var(--warning-bg)", border: "1px solid var(--warning)" }}>
+                  <p style={{ fontSize: 13, color: "var(--warning-foreground)" }}>{card.hint}</p>
                 </div>
               )}
               {!flipped && (
@@ -242,10 +246,10 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             {/* Back */}
             <div
               className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-8"
-              style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)", backfaceVisibility: "hidden", transform: "rotateY(180deg)", boxShadow: "0 8px 32px rgba(0,0,0,0.15)" }}
+              style={{ background: "var(--primary)", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
             >
-              <BookOpen size={20} color="rgba(255,255,255,0.6)" style={{ marginBottom: 16 }} />
-              <p style={{ fontSize: 15, color: "#fff", textAlign: "center", lineHeight: 1.7 }}>{card.back}</p>
+              <BookOpen size={20} color="var(--primary-foreground)" style={{ marginBottom: 16 }} />
+              <p style={{ fontSize: 15, color: "var(--primary-foreground)", textAlign: "center", lineHeight: 1.7 }}>{card.back}</p>
             </div>
           </motion.div>
         </div>
@@ -267,10 +271,10 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             </button>
           ) : (
             <>
-              <button onClick={() => markCard("review")} className="flex items-center gap-2 rounded-xl px-5 py-2.5 transition-colors" style={{ background: "#fee2e2", color: "#ef4444", fontSize: 14, fontWeight: 500, border: "1px solid #fca5a5" }}>
+              <button onClick={() => markCard("review")} className="flex items-center gap-2 rounded-xl px-5 py-2.5 transition-colors" style={{ background: "var(--error-bg)", color: "var(--error-foreground)", fontSize: 14, fontWeight: 500, border: "1px solid var(--error)" }}>
                 <XCircle size={16} /> Cần ôn
               </button>
-              <button onClick={() => markCard("know")} className="flex items-center gap-2 rounded-xl px-5 py-2.5 transition-colors" style={{ background: "#d1fae5", color: "#10b981", fontSize: 14, fontWeight: 500, border: "1px solid #6ee7b7" }}>
+              <button onClick={() => markCard("know")} className="flex items-center gap-2 rounded-xl px-5 py-2.5 transition-colors" style={{ background: "var(--success-bg)", color: "var(--success-foreground)", fontSize: 14, fontWeight: 500, border: "1px solid var(--success)" }}>
                 <CheckCircle size={16} /> Đã biết
               </button>
             </>
@@ -289,7 +293,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
               className="rounded-full transition-all"
               style={{
                 width: 8, height: 8,
-                background: statuses[i] === "know" ? "#10b981" : statuses[i] === "review" ? "#ef4444" : i === current ? "var(--primary)" : "var(--border)",
+                background: statuses[i] === "know" ? "var(--success)" : statuses[i] === "review" ? "var(--error)" : i === current ? "var(--primary)" : "var(--border)",
               }}
             />
           ))}
@@ -302,26 +306,26 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   const masteredPct = Math.round((knowCount / cards.length) * 100);
   return (
     <div className="p-6 max-w-xl mx-auto pt-8">
-      <div className="rounded-2xl p-8 text-center mb-6" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)" }}>
-        <Trophy size={40} color="#fbbf24" style={{ margin: "0 auto 16px" }} />
-        <div style={{ fontSize: 48, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{masteredPct}%</div>
-        <div style={{ fontSize: 16, color: "rgba(255,255,255,0.8)", marginTop: 8 }}>Đã nắm vững</div>
+      <div className="rounded-2xl p-8 text-center mb-6" style={{ background: "var(--primary)" }}>
+        <Trophy size={40} color="var(--primary-foreground)" style={{ margin: "0 auto 16px" }} />
+        <div style={{ fontSize: 48, fontWeight: 800, color: "var(--primary-foreground)", lineHeight: 1 }}>{masteredPct}%</div>
+        <div style={{ fontSize: 16, color: "var(--primary-foreground)", marginTop: 8 }}>Đã nắm vững</div>
         <div className="flex justify-center gap-6 mt-6">
           <div className="text-center">
-            <div style={{ fontSize: 24, fontWeight: 700, color: "#fff" }}>{knowCount}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)" }}>Đã biết</div>
+            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--primary-foreground)" }}>{knowCount}</div>
+            <div style={{ fontSize: 12, color: "var(--primary-foreground)" }}>Đã biết</div>
           </div>
           <div className="text-center">
-            <div style={{ fontSize: 24, fontWeight: 700, color: "#fca5a5" }}>{reviewCount}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)" }}>Cần ôn thêm</div>
+            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--primary-foreground)" }}>{reviewCount}</div>
+            <div style={{ fontSize: 12, color: "var(--primary-foreground)" }}>Cần ôn thêm</div>
           </div>
         </div>
       </div>
 
       {reviewCount > 0 && (
-        <div className="rounded-xl p-4 mb-4" style={{ background: "#fef3c7", border: "1px solid #fde68a" }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#92400e", marginBottom: 4 }}>Cần ôn thêm {reviewCount} thẻ</div>
-          <p style={{ fontSize: 13, color: "#92400e" }}>Những thẻ này cần được ôn tập thêm để ghi nhớ lâu hơn.</p>
+        <div className="rounded-xl p-4 mb-4" style={{ background: "var(--warning-bg)", border: "1px solid var(--warning)" }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--warning-foreground)", marginBottom: 4 }}>Cần ôn thêm {reviewCount} thẻ</div>
+          <p style={{ fontSize: 13, color: "var(--warning-foreground)" }}>Những thẻ này cần được ôn tập thêm để ghi nhớ lâu hơn.</p>
         </div>
       )}
 
@@ -340,7 +344,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
               setStage("study");
             }}
             className="flex-1 flex items-center justify-center gap-2 rounded-xl py-3 transition-colors"
-            style={{ background: "var(--primary)", color: "#fff", fontSize: 14, fontWeight: 500 }}
+            style={{ background: "var(--primary)", color: "var(--primary-foreground)", fontSize: 14, fontWeight: 500 }}
           >
             <RotateCcw size={15} /> Ôn lại
           </button>

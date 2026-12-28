@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { registerUser } from "../services/api";
+import { AuthLayout } from "./AuthLayout";
 
 export function Register() {
   const navigate = useNavigate();
@@ -39,19 +40,11 @@ export function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)] px-4">
-      <div className="w-full max-w-md rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-8 shadow-sm">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Tạo Tài Khoản</h2>
-          <p className="text-sm text-[var(--muted-foreground)] mt-1">
-            Đăng ký tham gia hệ thống quản lý đề thi & RAG
-          </p>
-        </div>
-
-
-
-
-
+    <AuthLayout
+      title="Tạo Tài Khoản"
+      description="Đăng ký tham gia hệ thống quản lý đề thi & RAG"
+      footer={<p className="text-xs text-muted-foreground">Đã có tài khoản? <a href="/login" className="font-medium text-foreground hover:underline">Đăng nhập ngay</a></p>}
+    >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-sm font-weight-medium">Họ và tên</label>
@@ -111,15 +104,6 @@ export function Register() {
           </button>
         </form>
 
-        <div className="text-center mt-4">
-          <p className="text-xs text-[var(--muted-foreground)]">
-            Đã có tài khoản?{" "}
-            <a href="/login" className="text-[var(--foreground)] font-weight-medium hover:underline">
-              Đăng nhập ngay
-            </a>
-          </p>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

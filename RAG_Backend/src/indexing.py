@@ -159,28 +159,32 @@ def save_and_ingest_pdf(filename, file_bytes, user_id: int, db: Session):
 
 
 def delete_document(filename, user_id: int, db: Session, collection_name=None, document_id=None):
-    from .cache import clear_learning_caches
-    query = db.query(Document).filter(Document.user_id == user_id)
-    if document_id is not None:
-        query = query.filter(Document.id == document_id)
-    else:
-        query = query.filter(Document.original_filename == Path(filename).name)
-    matches = query.all()
-    if not matches:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu của bạn.")
-    if len(matches) > 1:
-        raise HTTPException(status_code=409, detail="Có nhiều tài liệu cùng tên. Hãy xóa bằng mã tài liệu.")
-    db_doc = matches[0]
-    # Persist the state first: failed deletion can be retried and never serves incomplete data.
-    db_doc.status = "deleting"
-    db.commit()
-    try:
-        _delete_vectors(db_doc.id, collection_name)
-        (settings.data_dir / db_doc.stored_filename).unlink(missing_ok=True)
-        db.delete(db_doc)
+    from .conversation_memory import memory_lock
+    with memory_lock(user_id):
+        from .cache import clear_learning_caches
+        query = db.query(Document).filter(Document.user_id == user_id)
+        if document_id is not None:
+            query = query.filter(Document.id == document_id)
+        else:
+            query = query.filter(Document.original_filename == Path(filename).name)
+        matches = query.all()
+        if not matches:
+            raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu của bạn.")
+        if len(matches) > 1:
+            raise HTTPException(status_code=409, detail="Có nhiều tài liệu cùng tên. Hãy xóa bằng mã tài liệu.")
+        db_doc = matches[0]
+        # Persist the state first: failed deletion can be retried and never serves incomplete data.
+        db_doc.status = "deleting"
         db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    clear_learning_caches()
-    return {"status": "success", "message": f"Đã xóa tài liệu {db_doc.original_filename}"}
+        try:
+            from .memory_index import invalidate_document
+            invalidate_document(db, user_id, db_doc.id)
+            _delete_vectors(db_doc.id, collection_name)
+            (settings.data_dir / db_doc.stored_filename).unlink(missing_ok=True)
+            db.delete(db_doc)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        clear_learning_caches()
+        return {"status": "success", "message": f"Đã xóa tài liệu {db_doc.original_filename}"}

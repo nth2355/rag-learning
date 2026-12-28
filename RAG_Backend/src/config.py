@@ -48,6 +48,23 @@ class Settings(BaseSettings):
     database_url: str = Field(default="sqlite:///" + (BACKEND_DIR / "storage/rag.db").as_posix(), validation_alias=AliasChoices("RAG_DATABASE_URL", "DATABASE_URL"))
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     preload_models: bool = False
+    context_enabled: bool = True
+    context_window_tokens: int = Field(default=16384, ge=1024)
+    context_soft_tokens: int = Field(default=6000, ge=256)
+    context_output_tokens: int = Field(default=2048, ge=128)
+    context_recent_messages: int = Field(default=6, ge=2, le=24)
+    context_rewrite_enabled: bool = True
+    context_recall_enabled: bool = True
+    context_summary_enabled: bool = True
+    context_budget_enabled: bool = True
+    memory_collection: str = "conversation_memory_v1"
+    memory_recall_k: int = Field(default=3, ge=1, le=10)
+    memory_similarity_threshold: float = Field(default=0.65, ge=0, le=1)
+    memory_index_batch: int = Field(default=32, ge=1, le=128)
+    memory_summary_threshold: int = Field(default=3000, ge=128)
+    memory_summary_output_tokens: int = Field(default=512, ge=64, le=2048)
+    memory_aux_input_tokens: int = Field(default=4000, ge=256)
+    context_debug: bool = False
     api_url: str = "http://localhost:8000"
     # Cấu hình Re-ranker
     reranker_model: str="BAAI/bge-reranker-large"
@@ -63,6 +80,10 @@ class Settings(BaseSettings):
     def validate_config(self) -> "Settings":
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")
+        if self.context_output_tokens + 128 >= self.context_window_tokens:
+            raise ValueError("Context window must exceed reserved output plus prompt overhead.")
+        if self.memory_collection == self.qdrant_collection:
+            raise ValueError("Conversation memory must use a separate Qdrant collection.")
         if self.hf_device < -1:
             raise ValueError("hf_device must be -1 for CPU or >= 0 for CUDA.")
         if self.llm_provider == "gemini" and not self.google_api_key:

@@ -23,6 +23,7 @@ class Citation(BaseModel):
     section: str | None = None
     chunk_id: str | None = None
 class RagAnswer(BaseModel):
+    usage: dict | None = None
     conversation_id: int | None = None
     message_id: int | None = None
     question: str

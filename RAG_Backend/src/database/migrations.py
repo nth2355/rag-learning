@@ -13,19 +13,24 @@ def migrate(engine):
         raise RuntimeError("Phase 2 migration requires SQLite; migrate other databases explicitly before startup.")
     with engine.connect() as conn:
         tables = inspect(conn).get_table_names()
-        if "schema_migrations" in tables and conn.execute(text("SELECT 1 FROM schema_migrations WHERE version=3")).first():
+        phase3_tables = {"conversation_memory", "memory_index", "turn_usage"}
+        complete_phase3 = phase3_tables.issubset(set(tables))
+        if ("schema_migrations" in tables
+                and complete_phase3
+                and conn.execute(text("SELECT 1 FROM schema_migrations WHERE version=4")).first()):
             return
     # sqlite backup API includes committed WAL content, unlike copying the DB file.
     filename = engine.url.database
     if tables and filename and filename != ":memory:":
         source = Path(filename)
-        backup = source.with_name(source.name + ".pre-phase2-" + datetime.utcnow().strftime("%Y%m%d%H%M%S%f") + ".bak")
+        backup = source.with_name(source.name + ".pre-phase3-" + datetime.utcnow().strftime("%Y%m%d%H%M%S%f") + ".bak")
         with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(backup)) as dst:
             src.backup(dst)
     with engine.connect() as conn:
         conn.exec_driver_sql("BEGIN IMMEDIATE")
         try:
             Base.metadata.create_all(conn)  # only creates missing tables
+            conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_messages_memory_scope ON messages(user_id, workspace_id, conversation_id, id)")
             for table in ("quiz_history", "flashcard_history", "summary_history"):
                 columns = {column["name"] for column in inspect(conn).get_columns(table)}
                 additions = {
@@ -107,6 +112,7 @@ def migrate(engine):
             conn.execute(text(
                 "INSERT OR IGNORE INTO schema_migrations VALUES (3, :when)"
             ), {"when": now})
+            conn.execute(text("INSERT OR IGNORE INTO schema_migrations VALUES (4, :when)"), {"when": now})
             conn.commit()
         except Exception:
             conn.rollback()

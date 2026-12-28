@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router";
 import {
     AlertTriangle,
     BookOpen,
-    Bot,
+    Sparkles,
     CheckCheck,
     ChevronDown,
     Copy,
@@ -16,6 +16,7 @@ import {
     Send,
     Trash2,
     User,
+    PanelLeft,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { askQuestion, listConversations, createConversation, renameConversation, deleteConversation, getMessages, Conversation } from "../services/api";
@@ -53,6 +54,7 @@ export function Chat() {
   const [params, setParams] = useSearchParams();
   const conversationId = Number(params.get("conversation")) || undefined;
   const [search, setSearch] = useState("");
+  const [conversationsOpen, setConversationsOpen] = useState(true);
   const [restoring, setRestoring] = useState(false);
   const active = useRef(true);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
@@ -136,15 +138,17 @@ export function Chat() {
     const date = typeof d === "string" ? new Date(d) : d;
     return date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
   };
+  const latestCitations = messages.flatMap(message => message.citations || []).slice(-8);
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[65vh] md:h-[calc(100vh-220px)]">
-      <aside className="w-full md:w-64 shrink-0 border-r bg-card p-4 space-y-3 overflow-y-auto">
+    <div className="grid min-h-[65vh] md:h-[calc(100vh-220px)] grid-cols-1 md:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_220px]">
+      <aside className={`${conversationsOpen ? "block" : "hidden"} md:block w-full min-w-0 border-b md:border-b-0 md:border-r bg-card p-4 space-y-3 overflow-y-auto`}>
+        <div className="flex items-center justify-between"><span className="text-sm font-semibold">Hội thoại</span><button type="button" className="md:hidden rounded-lg p-2 text-muted-foreground" aria-label="Ẩn danh sách hội thoại" onClick={() => setConversationsOpen(false)}><PanelLeft size={16} strokeWidth={1.75} /></button></div>
         <button className="phase-button w-full" disabled={loading} onClick={newConversation}>Hội thoại mới</button>
         <input className="phase-input w-full" aria-label="Tìm hội thoại" placeholder="Tìm hội thoại..." value={search} onChange={e => setSearch(e.target.value)} />
         <div className="max-h-48 md:max-h-72 overflow-auto space-y-2">{conversations.filter(c => c.title.toLowerCase().includes(search.toLowerCase())).map(c => <div key={c.id} className={`rounded-xl p-2 border ${c.id === conversationId ? "bg-muted" : ""}`}>
           <button disabled={loading} className="text-left text-sm w-full truncate" onClick={() => setParams({ conversation: String(c.id) })}>{c.title}</button>
-          <div className="flex gap-3 text-xs mt-1"><button disabled={loading} onClick={() => editConversation(c)}>Đổi tên</button><button disabled={loading} className="text-red-700" onClick={() => editConversation(c, true)}>Xóa</button></div>
+          <div className="flex gap-3 text-xs mt-1"><button disabled={loading} onClick={() => editConversation(c)}>Đổi tên</button><button disabled={loading} className="text-error" onClick={() => editConversation(c, true)}>Xóa</button></div>
         </div>)}</div>
         {!conversations.length && <p className="text-sm text-muted-foreground">Chưa có hội thoại.</p>}
         <DocumentScope />
@@ -154,12 +158,13 @@ export function Chat() {
 
       {/* Chat main */}
       <div className="flex flex-col flex-1 min-w-0">
+        <button type="button" className={`${conversationsOpen ? "hidden" : "flex"} md:hidden md:invisible shrink-0 items-center gap-2 border-b px-4 py-2 text-sm text-muted-foreground`} onClick={() => setConversationsOpen(true)}><PanelLeft size={16} strokeWidth={1.75} />Danh sách hội thoại</button>
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
               <div className="flex items-center justify-center rounded-2xl" style={{ width: 64, height: 64, background: "var(--muted)" }}>
-                <Bot size={28} color="var(--primary)" />
+                <Sparkles size={28} color="var(--ai)" />
               </div>
               <div>
                 <h3 style={{ fontSize: 18, fontWeight: 600, color: "var(--foreground)", marginBottom: 8 }}>Chat với AI</h3>
@@ -174,7 +179,7 @@ export function Chat() {
             <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "assistant" && (
                 <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "var(--muted)" }}>
-                  <Bot size={16} color="var(--primary)" />
+                  <Sparkles size={16} color="var(--ai)" />
                 </div>
               )}
 
@@ -183,7 +188,7 @@ export function Chat() {
                   className="rounded-2xl px-4 py-3"
                   style={{
                     background: msg.role === "user" ? "var(--primary)" : "var(--card)",
-                    color: msg.role === "user" ? "#fff" : "var(--foreground)",
+                    color: msg.role === "user" ? "var(--primary-foreground)" : "var(--foreground)",
                     border: msg.role === "assistant" ? "1px solid var(--border)" : "none",
                   }}
                 >
@@ -214,7 +219,7 @@ export function Chat() {
                       }}
                     >
                       {copied === msg.id ? (
-                        <CheckCheck size={12} color="#10b981" />
+                        <CheckCheck size={12} color="var(--success)" />
                       ) : (
                         <Copy size={12} />
                       )}
@@ -259,7 +264,7 @@ export function Chat() {
 
               {msg.role === "user" && (
                 <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "var(--primary)" }}>
-                  <User size={16} color="#fff" />
+                  <User size={16} color="var(--primary-foreground)" />
                 </div>
               )}
             </div>
@@ -267,8 +272,8 @@ export function Chat() {
 
           {loading && (
             <div className="flex gap-3 justify-start">
-              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "var(--muted)" }}>
-                <Bot size={16} color="var(--primary)" />
+              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "var(--ai-bg)" }}>
+                <Sparkles size={16} color="var(--ai)" />
               </div>
               <div className="rounded-2xl px-4 py-3 flex items-center gap-2" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
                 <Loader2 size={14} color="var(--primary)" className="animate-spin" />
@@ -303,7 +308,7 @@ export function Chat() {
                 cursor: input.trim() && !loading ? "pointer" : "not-allowed",
               }}
             >
-              <Send size={16} color={input.trim() && !loading ? "#fff" : "var(--muted-foreground)"} />
+              <Send size={16} color={input.trim() && !loading ? "var(--primary-foreground)" : "var(--muted-foreground)"} />
             </button>
           </div>
           <div style={{ fontSize: 11, color: "var(--muted-foreground)", textAlign: "center", marginTop: 8 }}>
@@ -311,6 +316,14 @@ export function Chat() {
           </div>
         </div>
       </div>
+      <aside className="hidden xl:block min-w-0 border-l bg-card p-4 overflow-y-auto" aria-label="Ngữ cảnh hội thoại">
+        <h3 className="mb-3 text-sm font-semibold">Ngữ cảnh</h3>
+        <DocumentScope />
+        <div className="mt-4">
+          <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Nguồn gần đây</h4>
+          {latestCitations.length > 0 ? <div className="space-y-2">{latestCitations.map((citation, index) => <CitationLink key={`${citation.filename}-${citation.page}-${index}`} citation={citation} />)}</div> : <p className="text-xs text-muted-foreground">Chưa có nguồn trích dẫn.</p>}
+        </div>
+      </aside>
     </div>
   );
 }

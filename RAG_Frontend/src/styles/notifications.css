@@ -1,15 +1,15 @@
 :root {
-  --toastify-color-light: #fff;
-  --toastify-text-color-light: #171717;
-  --toastify-color-info: #737373;
-  --toastify-color-success: #15803d;
-  --toastify-color-warning: #b45309;
-  --toastify-color-error: #b91c1c;
+  --toastify-color-light: var(--card);
+  --toastify-text-color-light: var(--foreground);
+  --toastify-color-info: var(--information);
+  --toastify-color-success: var(--success);
+  --toastify-color-warning: var(--warning);
+  --toastify-color-error: var(--error);
   --toastify-font-family: inherit;
   --toastify-toast-bd-radius: 12px;
   --toastify-z-index: 10000;
 }
-.Toastify__toast { border: 1px solid #e5e5e5; overflow-wrap: anywhere; font-size: 14px; }
+.Toastify__toast { border: 1px solid var(--border); overflow-wrap: anywhere; font-size: 14px; background: var(--card); color: var(--foreground); }
 .Toastify__toast-container { max-width: calc(100vw - 16px); }
 @media (prefers-reduced-motion: reduce) {
   .Toastify__toast { animation-duration: 1ms !important; }

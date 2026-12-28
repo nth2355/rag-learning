@@ -31,4 +31,5 @@ __pycache__/
 # Chặn file môi trường bí mật
 .env
 
-tests/
+tests/*
+!tests/test_*.py

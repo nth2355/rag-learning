@@ -31,5 +31,33 @@ def persist_answer(db, user_id, req, result):
         db.add(MessageCitation(message_id=reply.id, document_id=doc_id, snapshot=citation.model_dump()))
     result.conversation_id = conversation.id
     result.message_id = reply.id
+    from .database.models import TurnUsage
+    from .conversation_memory import update_session
+    from .config import settings
+    if settings.context_enabled:
+        update_session(db, user_id, req.workspace_id, conversation.id, ids, req.question)
+    if result.usage is not None:
+        db.add(TurnUsage(message_id=reply.id, metrics=result.usage))
     db.commit()
+    # Incremental indexing is derived work: failure must not lose a saved answer.
+    from time import perf_counter
+    started = perf_counter()
+    if settings.context_enabled and settings.context_recall_enabled:
+        from .conversation_memory import scoped_messages
+        if scoped_messages(db, user_id, req.workspace_id, conversation.id).count() > settings.context_recent_messages:
+            try:
+                from .memory_index import sync_index
+                sync_index(db, user_id, req.workspace_id, conversation.id, ids)
+            except Exception:
+                db.rollback()
+                if result.usage is not None:
+                    result.usage["events"].append("index_deferred")
+    if result.usage is not None:
+        result.usage["memory_update_ms"] = round((perf_counter() - started) * 1000, 2)
+        result.usage["latency_ms"] += result.usage["memory_update_ms"]
+        usage_row = db.query(TurnUsage).filter_by(message_id=reply.id).first()
+        usage_row.metrics = dict(result.usage)
+        db.commit()
+    if not settings.context_debug:
+        result.usage = None
     return result

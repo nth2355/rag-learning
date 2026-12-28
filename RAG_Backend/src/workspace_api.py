@@ -47,9 +47,17 @@ def rename_conversation(conversation_id: int, body: ConversationInput, user: Use
 
 @router.delete("/conversations/{conversation_id}")
 def delete_conversation(conversation_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    db.delete(owned_conversation(db, user.id, conversation_id))
-    db.commit()
-    return {"status": "success"}
+    from .conversation_memory import memory_lock
+    with memory_lock(user.id):
+        row = owned_conversation(db, user.id, conversation_id)
+        from .memory_index import delete_vectors
+        try:
+            delete_vectors(user.id, conversation_id=conversation_id)
+        except Exception as exc:
+            raise HTTPException(503, "Không xóa được vector hội thoại; hãy thử lại.") from exc
+        db.delete(row)
+        db.commit()
+        return {"status": "success"}
 
 
 @router.get("/conversations/{conversation_id}/messages")
@@ -121,9 +129,17 @@ def update_workspace(workspace_id: int, body: WorkspacePatch, user: User = Depen
 
 @router.delete("/workspaces/{workspace_id}")
 def remove_workspace(workspace_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    db.delete(owned_workspace(db, user.id, workspace_id))
-    db.commit()
-    return {"status": "success"}
+    from .conversation_memory import memory_lock
+    with memory_lock(user.id):
+        row = owned_workspace(db, user.id, workspace_id)
+        from .memory_index import delete_vectors
+        try:
+            delete_vectors(user.id, workspace_id=workspace_id)
+        except Exception as exc:
+            raise HTTPException(503, "Không xóa được vector góc học tập; hãy thử lại.") from exc
+        db.delete(row)
+        db.commit()
+        return {"status": "success"}
 
 
 @router.get("/workspaces/{workspace_id}/documents")
@@ -155,10 +171,12 @@ def add_documents(workspace_id: int, body: DocumentSelection, user: User = Depen
 
 @router.delete("/workspaces/{workspace_id}/documents/{document_id}")
 def detach_document(workspace_id: int, document_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    owned_workspace(db, user.id, workspace_id).updated_at = datetime.utcnow()
-    db.query(WorkspaceDocument).filter_by(workspace_id=workspace_id, document_id=document_id).delete()
-    db.commit()
-    return {"status": "success"}
+    from .conversation_memory import memory_lock
+    with memory_lock(user.id):
+        owned_workspace(db, user.id, workspace_id).updated_at = datetime.utcnow()
+        db.query(WorkspaceDocument).filter_by(workspace_id=workspace_id, document_id=document_id).delete()
+        db.commit()
+        return {"status": "success"}
 
 
 @router.get("/workspaces/{workspace_id}/history")

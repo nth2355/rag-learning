@@ -4,6 +4,7 @@ import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { loginUser } from "../services/api";
+import { AuthLayout } from "./AuthLayout";
 
 export function Login() {
   const navigate = useNavigate();
@@ -41,17 +42,11 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)] px-4">
-      <div className="w-full max-w-md rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-8 shadow-sm">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Đăng Nhập</h2>
-          <p className="text-sm text-[var(--muted-foreground)] mt-1">
-            Hệ thống số hóa đề thi thông minh & RAG
-          </p>
-        </div>
-
-
-
+    <AuthLayout
+      title="Đăng Nhập"
+      description="Hệ thống số hóa đề thi thông minh & RAG"
+      footer={<p className="text-xs text-muted-foreground">Chưa có tài khoản? <a href="/register" className="font-medium text-foreground hover:underline">Đăng ký vai trò mới</a></p>}
+    >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-sm font-weight-medium">Email trường học</label>
@@ -86,15 +81,6 @@ export function Login() {
           </button>
         </form>
 
-        <div className="text-center mt-4">
-          <p className="text-xs text-[var(--muted-foreground)]">
-            Chưa có tài khoản?{" "}
-            <a href="/register" className="text-[var(--foreground)] font-weight-medium hover:underline">
-              Đăng ký vai trò mới
-            </a>
-          </p>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

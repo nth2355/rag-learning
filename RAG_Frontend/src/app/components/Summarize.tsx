@@ -4,7 +4,6 @@ import { DocumentScope } from "./WorkspaceShell";
 import { ExportResults } from "./ExportResults";
 import {
   AlertTriangle,
-  AlignLeft,
   BookMarked,
   CheckCheck,
   ChevronDown,
@@ -37,6 +36,42 @@ const FOCUSES = [
   "So sánh",
   "Kết luận",
 ];
+
+function StructuredSummary({ text }: { text: string }) {
+  const lines = text.split(/\r?\n/);
+
+  return (
+    <div className="space-y-2 text-[14px] leading-7">
+      {lines.map((rawLine, index) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={index} className="h-2" />;
+
+        if (line.startsWith("- ")) {
+          return (
+            <div key={index} className="flex items-start gap-3">
+              <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-ai" />
+              <span className="break-words">{line.slice(2)}</span>
+            </div>
+          );
+        }
+
+        const isHeading = line.length <= 80 && (
+          line === line.toUpperCase()
+          || line.endsWith(":")
+        );
+        if (isHeading) {
+          return (
+            <h4 key={index} className="pt-2 text-[13px] font-semibold uppercase tracking-wide">
+              {line.replace(/:$/, "")}
+            </h4>
+          );
+        }
+
+        return <p key={index} className="break-words">{line}</p>;
+      })}
+    </div>
+  );
+}
 
 export function Summarize() {
   const { workspaceId, selectedDocumentIds, selectedDoc, setSelectedDoc, documentsList, refreshStats } = useApp();
@@ -192,7 +227,7 @@ export function Summarize() {
                 style={{
                   fontSize: 12,
                   background: focus === f ? "var(--primary)" : "var(--muted)",
-                  color: focus === f ? "#fff" : "var(--foreground)",
+                  color: focus === f ? "var(--primary-foreground)" : "var(--foreground)",
                   border: `1px solid ${focus === f ? "var(--primary)" : "var(--border)"
                     }`,
                   fontWeight: focus === f ? 500 : 400,
@@ -245,7 +280,7 @@ export function Summarize() {
                 : "var(--muted)",
             color:
               documentsList.length > 0 && !loading
-                ? "#fff"
+                ? "var(--primary-foreground)"
                 : "var(--muted-foreground)",
             fontSize: 14,
             fontWeight: 600,
@@ -270,9 +305,9 @@ export function Summarize() {
           <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
             <div
               className="flex items-center justify-center rounded-2xl"
-              style={{ width: 64, height: 64, background: "#d1fae5" }}
+              style={{ width: 64, height: 64, background: "var(--ai-bg)" }}
             >
-              <AlignLeft size={28} color="#10b981" />
+              <FileText size={28} strokeWidth={1.75} color="var(--ai)" />
             </div>
             <div>
               <h3
@@ -349,7 +384,7 @@ export function Summarize() {
                 }}
               >
                 {copied ? (
-                  <CheckCheck size={13} color="#10b981" />
+                  <CheckCheck size={13} color="var(--success)" />
                 ) : (
                   <Copy size={13} />
                 )}
@@ -394,18 +429,7 @@ export function Summarize() {
                   {LENGTHS.find((l) => l.value === length)?.label}
                 </span>
               </div>
-              <pre
-                style={{
-                  fontSize: 14,
-                  lineHeight: 1.8,
-                  whiteSpace: "pre-wrap",
-                  fontFamily: "inherit",
-                  color: "var(--foreground)",
-                  margin: 0,
-                }}
-              >
-                {summary.summary}
-              </pre>
+              <StructuredSummary text={summary.summary} />
             </div>
 
             {/* Key points */}
@@ -417,7 +441,7 @@ export function Summarize() {
               }}
             >
               <div className="flex items-center gap-2 mb-4">
-                <List size={16} color="#10b981" />
+                <List size={16} color="var(--success)" />
                 <span
                   style={{
                     fontSize: 14,
@@ -436,14 +460,14 @@ export function Summarize() {
                       style={{
                         width: 20,
                         height: 20,
-                        background: "#d1fae5",
+                        background: "var(--success-bg)",
                       }}
                     >
                       <span
                         style={{
                           fontSize: 10,
                           fontWeight: 700,
-                          color: "#10b981",
+                          color: "var(--success)",
                         }}
                       >
                         {i + 1}
@@ -473,7 +497,7 @@ export function Summarize() {
                 }}
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <FileText size={16} color="#f59e0b" />
+                  <FileText size={16} color="var(--warning)" />
                   <span
                     style={{
                       fontSize: 14,
@@ -490,11 +514,11 @@ export function Summarize() {
                       key={i}
                       className="flex items-center gap-3 rounded-xl px-3 py-2"
                       style={{
-                        background: "#fef3c7",
-                        border: "1px solid #fde68a",
+                        background: "var(--warning-bg)",
+                        border: "1px solid var(--warning)",
                       }}
                     >
-                      <FileText size={14} color="#f59e0b" />
+                      <FileText size={14} color="var(--warning)" />
                       <CitationLink citation={c} />
                     </div>
                   ))}

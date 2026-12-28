@@ -2,86 +2,128 @@
 
 :root {
   --font-size: 16px;
-  --background: #FAFAFA;
-  --foreground: #171717;
+  --background: #F4F1FA;
+  --scrim: rgba(48,38,65,0.72);
+  --hover: #EDE4FA;
+  --selected: #E2D5F3;
+  --foreground: #302641;
+  --elevated: #F8F5FC;
   --card: #FFFFFF;
-  --card-foreground: #171717;
+  --card-foreground: #302641;
   --popover: #FFFFFF;
-  --popover-foreground: #171717;
-  --primary: #171717;
-  --primary-hover: #262626;
-  --muted-text: #A3A3A3;
+  --popover-foreground: #302641;
+  --primary: #7955B5;
+  --primary-hover: #65439A;
+  --muted-text: #756887;
   --primary-foreground: #FFFFFF;
-  --secondary: #F5F5F5;
-  --secondary-foreground: #262626;
-  --muted: #F5F5F5;
-  --muted-foreground: #737373;
-  --accent: #F5F5F5;
-  --accent-foreground: #171717;
-  --destructive: #ef4444;
+  --secondary: #F0E9F9;
+  --secondary-foreground: #503579;
+  --muted: #F8F5FC;
+  --muted-foreground: #756887;
+  --accent: #EDE4FA;
+  --accent-foreground: #503579;
+  --destructive: #B93855;
   --destructive-foreground: #ffffff;
-  --border: #E5E5E5;
+  --border: #DFD5EF;
   --input: transparent;
-  --input-background: #FAFAFA;
-  --switch-background: #A3A3A3;
+  --input-background: #FFFFFF;
+  --switch-background: #CBB6E8;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #525252;
-  --chart-1: #171717;
-  --chart-2: #525252;
-  --chart-3: #737373;
-  --chart-4: #A3A3A3;
-  --chart-5: #D4D4D4;
-  --radius: 0.75rem;
-  --sidebar: #111111;
-  --sidebar-foreground: #D4D4D4;
-  --sidebar-primary: #262626;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #262626;
-  --sidebar-ring: #A3A3A3;
+  --ring: #916DCA;
+  --success: #267447;
+  --success-bg: #EDF7F1;
+  --success-foreground: #1C5C38;
+  --error: #B93855;
+  --error-bg: #FCEEF1;
+  --error-foreground: #8F2940;
+  --warning: #A16207;
+  --warning-bg: #FFF7E8;
+  --warning-foreground: #7C4A05;
+  --information: #2563EB;
+  --information-bg: #EEF4FF;
+  --information-foreground: #1E4EA8;
+  --ai: #916DCA;
+  --ai-bg: #F0E9F9;
+  --chart-1: #7955B5;
+  --chart-2: #916DCA;
+  --chart-3: #A78BDA;
+  --chart-4: #CBB6E8;
+  --chart-5: #65439A;
+  --radius: 0.875rem;
+  --sidebar: #EAE4F5;
+  --sidebar-foreground: #756887;
+  --sidebar-primary: #E2D5F3;
+  --sidebar-primary-foreground: #503579;
+  --sidebar-accent: #EDE4FA;
+  --sidebar-accent-foreground: #503579;
+  --sidebar-border: #DFD5EF;
+  --sidebar-ring: #916DCA;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --background: #15121D;
+  --scrim: rgba(9,7,13,0.78);
+  --hover: #352A48;
+  --selected: #44345C;
+  --foreground: #F2EDF8;
+  --elevated: #2D253C;
+  --card: #231D30;
+  --card-foreground: #F2EDF8;
+  --popover: #231D30;
+  --popover-foreground: #F2EDF8;
+  --primary: #B69AE8;
+  --primary-hover: #352A48;
+  --primary-foreground: #241733;
+  --secondary: #2D253C;
+  --secondary-foreground: #F2EDF8;
+  --muted: #231D30;
+  --muted-foreground: #A89AB9;
+  --accent: #352A48;
+  --accent-foreground: #F2EDF8;
+  --destructive: #B93855;
+  --destructive-foreground: #FFFFFF;
+  --border: #3D334D;
+  --input: #231D30;
+  --input-background: #231D30;
+  --switch-background: #44345C;
+  --ring: #B69AE8;
+  --success: #267447;
+  --success-bg: #183927;
+  --success-foreground: #A7DABC;
+  --error: #B93855;
+  --error-bg: #45202B;
+  --error-foreground: #F2ADB9;
+  --warning: #A16207;
+  --warning-bg: #463516;
+  --warning-foreground: #F4C87A;
+  --information: #2563EB;
+  --information-bg: #1E2942;
+  --information-foreground: #A9C3FF;
+  --ai: #B69AE8;
+  --ai-bg: #352A48;
+  --chart-1: #B69AE8;
+  --chart-2: #916DCA;
+  --chart-3: #A78BDA;
+  --chart-4: #CBB6E8;
+  --chart-5: #7955B5;
+  --sidebar: #1C1726;
+  --sidebar-foreground: #B7ABC8;
+  --sidebar-primary: #44345C;
+  --sidebar-primary-foreground: #F2EDF8;
+  --sidebar-accent: #352A48;
+  --sidebar-accent-foreground: #F2EDF8;
+  --sidebar-border: #3D334D;
+  --sidebar-ring: #B69AE8;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-scrim: var(--scrim);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-elevated: var(--elevated);
+  --color-elevated: var(--elevated);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -119,6 +161,20 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-foreground: var(--success-foreground);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-foreground: var(--error-foreground);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-information: var(--information);
+  --color-information-bg: var(--information-bg);
+  --color-information-foreground: var(--information-foreground);
+  --color-ai: var(--ai);
+  --color-ai-bg: var(--ai-bg);
 }
 
 @layer base {
@@ -128,6 +184,7 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
 
   /**
@@ -185,12 +242,22 @@
 
 .phase-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  padding: .6rem .9rem; border-radius: .75rem; background: var(--primary);
-  color: var(--primary-foreground); font-size: .875rem; transition: background .15s;
+  padding: .6rem .9rem; border-radius: .625rem; background: var(--primary);
+  color: var(--primary-foreground); font-size: .875rem; transition: background 150ms, color 150ms, border-color 150ms;
 }
-.phase-button:hover { background: var(--primary-hover); }
+.phase-button:hover { background: var(--primary-hover); color: var(--primary-foreground); }
 .phase-button:disabled, button:disabled { opacity: .5; cursor: not-allowed; }
-.phase-input { border: 1px solid var(--border); background: var(--card); border-radius: .75rem; padding: .6rem .75rem; font-size: .875rem; min-width: 0; }
+.phase-input { border: 1px solid var(--border); background: var(--card); border-radius: .625rem; padding: .6rem .75rem; font-size: .875rem; min-width: 0; }
 button:not(:disabled), summary, select { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--primary); }
+svg.lucide { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

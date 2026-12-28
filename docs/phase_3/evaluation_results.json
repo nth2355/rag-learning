@@ -1,0 +1,2363 @@
+{
+  "mode": "offline_orchestration",
+  "fixtures": "two fixed document texts and nine conversations",
+  "quality_metrics": "Not scored; live outputs require blinded human review. Offline model/embeddings/retrieval are deterministic fixtures.",
+  "settings": {
+    "gemini_model": "gemini-2.5-flash",
+    "embedding_model": "GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1",
+    "reranker_model": "BAAI/bge-reranker-large",
+    "context_window_tokens": 16384,
+    "context_soft_tokens": 6000,
+    "context_output_tokens": 2048
+  },
+  "results": [
+    {
+      "variant": "phase2",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 1915,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 3.91,
+      "llm_calls": 1,
+      "estimated_input_tokens": 1915,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 1943,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2111,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.33,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2111,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2139,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2082,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.29,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2082,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2110,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 8238,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.33,
+      "llm_calls": 1,
+      "estimated_input_tokens": 8238,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 8266,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": false,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 8248,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.36,
+      "llm_calls": 1,
+      "estimated_input_tokens": 8248,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 8276,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 8213,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.33,
+      "llm_calls": 1,
+      "estimated_input_tokens": 8213,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 8241,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 8234,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.41,
+      "llm_calls": 1,
+      "estimated_input_tokens": 8234,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 8262,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2176,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.29,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2176,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2204,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "phase2",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 8237,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {},
+      "latency_ms": 0.31,
+      "llm_calls": 1,
+      "estimated_input_tokens": 8237,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 8265,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2378,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2378,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 10.38,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2378,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2406,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2541,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2541,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.74,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2541,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2569,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2512,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2512,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.42,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2512,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2540,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5833,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "recall_used",
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5833,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 7,
+        "recalled_messages": 1,
+        "summary_used": false
+      },
+      "latency_ms": 101.82,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5833,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5861,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": true,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "summary",
+          "status": "ok",
+          "estimated_input_tokens": 3876,
+          "estimated_output_tokens": 203,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        },
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 3948,
+          "estimated_output_tokens": 159,
+          "provider_usage": null,
+          "latency_ms": 0.12
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5904,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "recall_used",
+        "summary_updated",
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5904,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": true
+      },
+      "latency_ms": 86.46,
+      "llm_calls": 3,
+      "estimated_input_tokens": 13728,
+      "estimated_output_tokens": 390,
+      "estimated_total_tokens": 14118,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5666,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5666,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.78,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5666,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5694,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2398,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2398,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.08,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2398,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2426,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 675,
+          "estimated_output_tokens": 45,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2631,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2631,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 3,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.19,
+      "llm_calls": 2,
+      "estimated_input_tokens": 3306,
+      "estimated_output_tokens": 73,
+      "estimated_total_tokens": 3379,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "full",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2401,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2401,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.05,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2401,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2429,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2378,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2378,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 2.86,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2378,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2406,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2541,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2541,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.53,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2541,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2569,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2512,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2512,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.14,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2512,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2540,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5833,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.12
+        }
+      ],
+      "events": [
+        "recall_used",
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5833,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 7,
+        "recalled_messages": 1,
+        "summary_used": false
+      },
+      "latency_ms": 76.91,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5833,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5861,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": true,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "summary",
+          "status": "ok",
+          "estimated_input_tokens": 3876,
+          "estimated_output_tokens": 203,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5904,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "recall_used",
+        "summary_updated",
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5904,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": true
+      },
+      "latency_ms": 84.76,
+      "llm_calls": 2,
+      "estimated_input_tokens": 9780,
+      "estimated_output_tokens": 231,
+      "estimated_total_tokens": 10011,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5666,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5666,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.73,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5666,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5694,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2398,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2398,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 2.99,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2398,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2426,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2631,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2631,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 3,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.23,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2631,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2659,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_rewrite",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2401,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2401,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 2.99,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2401,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2429,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2378,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2378,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.36,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2378,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2406,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2541,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2541,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.53,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2541,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2569,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2512,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2512,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.29,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2512,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2540,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "summary",
+          "status": "ok",
+          "estimated_input_tokens": 3876,
+          "estimated_output_tokens": 203,
+          "provider_usage": null,
+          "latency_ms": 0.13
+        },
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 3938,
+          "estimated_output_tokens": 149,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5894,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "summary_updated",
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5894,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": true
+      },
+      "latency_ms": 9.03,
+      "llm_calls": 3,
+      "estimated_input_tokens": 13708,
+      "estimated_output_tokens": 380,
+      "estimated_total_tokens": 14088,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": false,
+      "distant_target_recalled": false,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "summary",
+          "status": "ok",
+          "estimated_input_tokens": 3876,
+          "estimated_output_tokens": 203,
+          "provider_usage": null,
+          "latency_ms": 0.15
+        },
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 3948,
+          "estimated_output_tokens": 159,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5904,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "summary_updated",
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5904,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": true
+      },
+      "latency_ms": 9.12,
+      "llm_calls": 3,
+      "estimated_input_tokens": 13728,
+      "estimated_output_tokens": 390,
+      "estimated_total_tokens": 14118,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5666,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5666,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.86,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5666,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5694,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2398,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2398,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 2.97,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2398,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2426,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 675,
+          "estimated_output_tokens": 45,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2631,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2631,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 3,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.5,
+      "llm_calls": 2,
+      "estimated_input_tokens": 3306,
+      "estimated_output_tokens": 73,
+      "estimated_total_tokens": 3379,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_recall",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2401,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2401,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.27,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2401,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2429,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2378,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.11
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2378,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.3,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2378,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2406,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2541,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        }
+      ],
+      "events": [
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2541,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.7,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2541,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2569,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2512,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2512,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.64,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2512,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2540,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5833,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [
+        "recall_used",
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5833,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 7,
+        "recalled_messages": 1,
+        "summary_used": false
+      },
+      "latency_ms": 88.7,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5833,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5861,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": true,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 3745,
+          "estimated_output_tokens": 159,
+          "provider_usage": null,
+          "latency_ms": 0.2
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5701,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        }
+      ],
+      "events": [
+        "recall_used",
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5701,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 142.29,
+      "llm_calls": 2,
+      "estimated_input_tokens": 9446,
+      "estimated_output_tokens": 187,
+      "estimated_total_tokens": 9633,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5666,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5666,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 5.28,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5666,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5694,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2398,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2398,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.22,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2398,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2426,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 675,
+          "estimated_output_tokens": 45,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2631,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2631,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 3,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.71,
+      "llm_calls": 2,
+      "estimated_input_tokens": 3306,
+      "estimated_output_tokens": 73,
+      "estimated_total_tokens": 3379,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_compression",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2401,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2401,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 6000,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.39,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2401,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2429,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "standalone",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2378,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2378,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.46,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2378,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2406,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "pronoun",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2541,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.06
+        }
+      ],
+      "events": [
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2541,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.3,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2541,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2569,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "followup",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2512,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2512,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 2,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.32,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2512,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2540,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "distant",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5833,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "recall_used",
+        "rewrite_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5833,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 7,
+        "recalled_messages": 1,
+        "summary_used": false
+      },
+      "latency_ms": 85.31,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5833,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5861,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": true,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "distant_summary",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "summary",
+          "status": "ok",
+          "estimated_input_tokens": 3876,
+          "estimated_output_tokens": 203,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        },
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 3948,
+          "estimated_output_tokens": 159,
+          "provider_usage": null,
+          "latency_ms": 0.1
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5904,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.05
+        }
+      ],
+      "events": [
+        "recall_used",
+        "summary_updated",
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5904,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": true
+      },
+      "latency_ms": 83.71,
+      "llm_calls": 3,
+      "estimated_input_tokens": 13728,
+      "estimated_output_tokens": 390,
+      "estimated_total_tokens": 14118,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "long_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 5666,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_followup_rule"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 5666,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 6,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.17,
+      "llm_calls": 1,
+      "estimated_input_tokens": 5666,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 5694,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": true,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "topic_change",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2398,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.09
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2398,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.67,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2398,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2426,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "conflicting_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "rewrite",
+          "status": "ok",
+          "estimated_input_tokens": 675,
+          "estimated_output_tokens": 45,
+          "provider_usage": null,
+          "latency_ms": 0.11
+        },
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2631,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.08
+        }
+      ],
+      "events": [
+        "rewrite_llm"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2631,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 3,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 4.17,
+      "llm_calls": 2,
+      "estimated_input_tokens": 3306,
+      "estimated_output_tokens": 73,
+      "estimated_total_tokens": 3379,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    },
+    {
+      "variant": "without_dynamic_budget",
+      "case": "irrelevant_history",
+      "status": "ok",
+      "calls": [
+        {
+          "purpose": "generation",
+          "status": "ok",
+          "estimated_input_tokens": 2401,
+          "estimated_output_tokens": 28,
+          "provider_usage": null,
+          "latency_ms": 0.07
+        }
+      ],
+      "events": [
+        "rewrite_bypass"
+      ],
+      "estimator": "utf8_bytes_plus_64",
+      "budget": {
+        "estimated_input_tokens": 2401,
+        "hard_input_limit": 14336,
+        "soft_input_budget": 14336,
+        "reserved_output_tokens": 2048,
+        "evidence_chunks": 2,
+        "recent_messages": 0,
+        "recalled_messages": 0,
+        "summary_used": false
+      },
+      "latency_ms": 3.52,
+      "llm_calls": 1,
+      "estimated_input_tokens": 2401,
+      "estimated_output_tokens": 28,
+      "estimated_total_tokens": 2429,
+      "provider_reported_calls": 0,
+      "provider_usage_complete": false,
+      "provider_usage": null,
+      "retrieval_anchor_present": null,
+      "distant_target_recalled": null,
+      "answer_correctness": null,
+      "citation_accuracy": null,
+      "context_retention_accuracy": null,
+      "answer": null
+    }
+  ]
+}

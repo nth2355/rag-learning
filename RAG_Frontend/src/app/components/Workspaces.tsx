@@ -2,7 +2,7 @@ import { notify } from "../services/notifications";
 import { useNotificationState } from "../hooks/useNotificationState";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Plus, Pencil, Trash2, BookOpen } from "lucide-react";
+import { Plus, Pencil, Trash2, FolderOpen } from "lucide-react";
 import { Workspace, listWorkspaces, createWorkspace, updateWorkspace, deleteWorkspace } from "../services/api";
 import { useApp } from "../context/AppContext";
 
@@ -34,8 +34,8 @@ export function Workspaces() {
 
     <input className="phase-input w-full" aria-label="Tìm góc học tập" placeholder="Tìm góc học tập..." value={search} onChange={e => setSearch(e.target.value)} />
     {loading ? <p role="status">Đang tải...</p> : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.filter(w => `${w.name} ${w.description}`.toLowerCase().includes(search.toLowerCase())).map(w => <article key={w.id} className="rounded-2xl border bg-card p-5 space-y-3 min-w-0">
-      <BookOpen size={22} /><Link to={`/workspaces/${w.id}`} className="block font-semibold text-lg break-words">{w.name}</Link><p className="text-sm text-muted-foreground break-words">{w.description || "Chưa có mô tả"}</p>
-      <p className="text-sm">{w.document_count} tài liệu · {w.activity_count} hoạt động</p><div className="flex gap-4"><button className="flex gap-1 text-sm" onClick={() => { setEditing(w); setName(w.name); setDescription(w.description); }}><Pencil size={15} /> Chỉnh sửa</button><button className="flex gap-1 text-sm text-red-700" onClick={() => setDeleting(w)}><Trash2 size={15} /> Xóa</button></div>
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ai-bg text-primary"><FolderOpen size={20} strokeWidth={1.75} /></div><Link to={`/workspaces/${w.id}`} className="block font-semibold text-lg break-words hover:text-primary">{w.name}</Link><p className="text-sm text-muted-foreground break-words">{w.description || "Chưa có mô tả"}</p>
+      <p className="text-sm">{w.document_count} tài liệu · {w.activity_count} hoạt động</p><div className="flex gap-4"><button className="flex gap-1 items-center text-sm" onClick={() => { setEditing(w); setName(w.name); setDescription(w.description); }}><Pencil size={16} strokeWidth={1.75} /> Chỉnh sửa</button><button className="flex gap-1 items-center text-sm text-error" onClick={() => setDeleting(w)}><Trash2 size={16} strokeWidth={1.75} /> Xóa</button></div>
     </article>)}</div>}
     {!loading && items.length === 0 && <p>Chưa có góc học tập. Tạo góc mới rồi thêm tài liệu từ kho chung.</p>}
     {(editing || deleting) && <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div role="dialog" aria-modal="true" aria-label={editing ? "Chỉnh sửa góc học tập" : "Xóa góc học tập"} className="rounded-2xl bg-card p-6 w-full max-w-lg space-y-4">

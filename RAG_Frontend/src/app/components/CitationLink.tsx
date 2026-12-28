@@ -2,6 +2,7 @@ import { useNotificationState } from "../hooks/useNotificationState";
 import { useEffect, useRef, useState } from "react";
 import { getDocumentPdf } from "../services/api";
 import { useApp } from "../context/AppContext";
+import { Download, Quote, X } from "lucide-react";
 
 export function CitationLink({ citation }: { citation: { deleted?: boolean; document_id?: string | null; filename: string; page: number; source_marker?: string } }) {
   const { documentsList } = useApp();
@@ -40,17 +41,18 @@ export function CitationLink({ citation }: { citation: { deleted?: boolean; docu
   };
   const page = Number.isInteger(citation.page) && citation.page > 0 ? citation.page : 1;
   return <>
-    <button type="button" onClick={open} disabled={loading || citation.deleted} className="rounded-lg px-2 py-1 text-left text-xs underline" style={{ color: "var(--primary)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
+    <button type="button" onClick={open} disabled={loading || citation.deleted} className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-left text-xs underline transition-colors duration-150" style={{ color: "var(--primary)" }} aria-label={`Mở ${citation.filename}, trang ${page}`}>
+      <Quote size={14} strokeWidth={1.75} />
       {loading ? "Đang mở nguồn..." : `${citation.source_marker ? `[${citation.source_marker}] ` : ""}${citation.filename} · tr.${page}${citation.deleted ? " · Nguồn đã xóa" : ""}`}
     </button>
 
-    {url && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setUrl(null)}>
+    {url && <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "var(--scrim)" }} onClick={() => setUrl(null)}>
       <div role="dialog" aria-modal="true" aria-label={`Nguồn: ${citation.filename}`} className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl" style={{ background: "var(--card)" }} onClick={event => event.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 p-3 text-sm">
           <span className="truncate">{citation.filename} · trang {page}</span>
           <div className="flex shrink-0 gap-4">
-            <a href={url} download={citation.filename}>Tải xuống</a>
-            <button autoFocus onClick={() => setUrl(null)} aria-label="Đóng nguồn PDF">Đóng</button>
+            <a href={url} download={citation.filename} className="inline-flex items-center gap-2"><Download size={16} strokeWidth={1.75} />Tải xuống</a>
+            <button autoFocus onClick={() => setUrl(null)} aria-label="Đóng nguồn PDF" title="Đóng" className="inline-flex items-center gap-2"><X size={16} strokeWidth={1.75} />Đóng</button>
           </div>
         </div>
         <iframe title={`Nguồn ${citation.filename}, trang ${page}`} src={`${url}#page=${page}`} className="w-full flex-1 border-0" />

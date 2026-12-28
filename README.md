@@ -1,4 +1,4 @@
-# RAG Learning — Phase 2 Learning Workspace
+# mnemora — RAG Learning Workspace
 
 Ứng dụng hỗ trợ học từ tài liệu PDF bằng AI: hỏi đáp có nguồn, tóm tắt nội dung, tạo quiz và flashcard.
 
@@ -11,6 +11,8 @@ Bạn có thể tải tài liệu lên, đặt câu hỏi và mở lại trang P
 ## Tính năng
 
 Phase 2 bổ sung kho PDF chung, nhiều góc học tập, chọn nhiều tài liệu, nhiều hội thoại lưu trên server, lịch sử quiz theo từng lượt làm, xem lại summary/flashcard và giao diện monochrome. Một PDF có thể dùng trong nhiều góc mà không tạo lại embedding.
+
+Phase 3 bổ sung bộ nhớ hội thoại theo từng phiên, truy xuất ngữ nghĩa có phạm vi, viết lại truy vấn có điều kiện, nén ngữ cảnh và ngân sách token động cho lượt chat. Memory không thay thế bằng chứng PDF và không tạo citation.
 
 - **Quản lý tài liệu:** tải lên, xem, tải xuống và xóa PDF theo tài khoản.
 - **Hỏi đáp có nguồn:** trả lời dựa trên tài liệu, kèm tên file và số trang để đối chiếu.
@@ -148,6 +150,12 @@ Backend đọc `.env` rồi `.env.local` trong thư mục `RAG_Backend`. Nếu t
 | `RAG_STORAGE_DIR` | Thư mục lưu vector Qdrant |
 | `RAG_MAX_UPLOAD_BYTES` | Giới hạn upload, mặc định `26214400` byte (25 MiB) |
 | `RAG_PRELOAD_MODELS` | Nạp embedding và reranker khi khởi động nếu đặt `true`; mặc định `false` |
+| `RAG_CONTEXT_ENABLED` | Bật pipeline ngữ cảnh Phase 3 |
+| `RAG_CONTEXT_WINDOW_TOKENS` | Hard context window do cấu hình mô tả |
+| `RAG_CONTEXT_SOFT_TOKENS` | Soft prompt budget |
+| `RAG_CONTEXT_OUTPUT_TOKENS` | Token dự trữ cho output |
+| `RAG_CONTEXT_DEBUG` | Trả metrics usage cho ứng dụng debug/developer |
+| `RAG_MEMORY_COLLECTION` | Collection Qdrant riêng cho semantic conversation memory |
 
 Xem thêm tại [config.py](RAG_Backend/src/config.py) và [.env.example](RAG_Backend/.env.example).
 
@@ -214,7 +222,7 @@ Test backend sử dụng database, PDF và Qdrant trong thư mục tạm; embedd
 ## Giới hạn hiện tại
 
 - Chỉ hỗ trợ PDF có văn bản trích xuất được. PDF scan cần OCR trước khi tải lên.
-- Chat sử dụng lịch sử gần nhất có giới hạn; chưa có semantic recall, context compression hoặc bộ nhớ dài hạn.
+- Chat dùng ngữ cảnh gần nhất, recall ngữ nghĩa theo hội thoại và compression có ngưỡng. Memory không phải bằng chứng PDF và không dùng để tạo citation.
 - Nguồn tham chiếu mở đến trang PDF, chưa highlight chính xác đoạn văn.
 - Quiz phục vụ tự học và trả đáp án về trình duyệt. Backend tính lại điểm, nhưng ứng dụng chưa phải hệ thống thi chống gian lận.
 - Với tài liệu dài vượt giới hạn ngữ cảnh, quiz và flashcard lấy mẫu các đoạn, nên một bộ câu hỏi hoặc thẻ có thể chưa bao phủ toàn bộ tài liệu.

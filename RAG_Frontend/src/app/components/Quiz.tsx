@@ -9,12 +9,14 @@ import {
   BookOpen,
   CheckCircle,
   ChevronDown,
-  HelpCircle,
+  ClipboardList,
   Loader2,
   RefreshCw,
   Sparkles,
   Trophy,
-  XCircle
+  XCircle,
+  Maximize2,
+  Minimize2
 } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -27,9 +29,9 @@ import { CitationLink } from "./CitationLink";
 
 
 const DIFFICULTIES = [
-  { value: "easy", label: "Dễ", color: "#10b981", bg: "#d1fae5" },
-  { value: "medium", label: "Trung bình", color: "#f59e0b", bg: "#fef3c7" },
-  { value: "hard", label: "Khó", color: "#ef4444", bg: "#fee2e2" },
+  { value: "easy", label: "Dễ", color: "var(--success)", bg: "var(--success-bg)" },
+  { value: "medium", label: "Trung bình", color: "var(--warning)", bg: "var(--warning-bg)" },
+  { value: "hard", label: "Khó", color: "var(--error)", bg: "var(--error-bg)" },
 ];
 
 type Stage = "config" | "quiz" | "results";
@@ -64,6 +66,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
   const [showExplanation, setShowExplanation] = useState(
     initial.answers[initial.current] !== null && initial.answers[initial.current] !== undefined
   );
+  const [focusMode, setFocusMode] = useState(false);
   const [error, setError] = useNotificationState<string | null>(null);
 
   const clearSession = useCallback(() => {
@@ -156,9 +159,9 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
       : 0;
 
   const getScoreColor = () => {
-    if (pct >= 80) return "#10b981";
-    if (pct >= 60) return "#f59e0b";
-    return "#ef4444";
+    if (pct >= 80) return "var(--success)";
+    if (pct >= 60) return "var(--warning)";
+    return "var(--error)";
   };
 
   if (stage === "config") {
@@ -172,10 +175,10 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
             style={{
               width: 64,
               height: 64,
-              background: "#fef3c7",
+              background: "var(--warning-bg)",
             }}
           >
-            <HelpCircle size={28} color="#f59e0b" />
+            <ClipboardList size={28} strokeWidth={1.75} color="var(--warning)" />
           </div>
           <h2
             style={{
@@ -210,7 +213,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
             <button
               onClick={() => setStage("quiz")}
               className="rounded-xl px-3 py-1.5 shrink-0"
-              style={{ background: "var(--primary)", color: "#fff", fontSize: 13, fontWeight: 500 }}
+              style={{ background: "var(--primary)", color: "var(--primary-foreground)", fontSize: 13, fontWeight: 500 }}
             >
               Tiếp tục →
             </button>
@@ -305,7 +308,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               className="flex-1 flex items-center justify-center gap-2 rounded-xl py-3.5 transition-all"
               style={{
                 background: documentsList.length > 0 && !loading ? "var(--primary)" : "var(--muted)",
-                color: documentsList.length > 0 && !loading ? "#fff" : "var(--muted-foreground)",
+                color: documentsList.length > 0 && !loading ? "var(--primary-foreground)" : "var(--muted-foreground)",
                 fontSize: 15,
                 fontWeight: 600,
                 cursor: documentsList.length > 0 && !loading ? "pointer" : "not-allowed",
@@ -327,7 +330,13 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
     const isCorrect = userAnswer === q.correct_index;
 
     return (
-      <div className="p-6 max-w-2xl mx-auto pt-8">
+      <div className={`${focusMode ? "fixed inset-0 z-40 overflow-y-auto bg-background px-4 py-6 sm:px-6" : "p-6 max-w-2xl mx-auto pt-8"}`}>
+        <div className="mx-auto mb-4 flex max-w-2xl justify-end">
+          <button type="button" onClick={() => setFocusMode(value => !value)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" aria-label={focusMode ? "Thoát chế độ tập trung" : "Mở chế độ tập trung"}>
+            {focusMode ? <Minimize2 size={16} strokeWidth={1.75} /> : <Maximize2 size={16} strokeWidth={1.75} />}
+            {focusMode ? "Thoát tập trung" : "Chế độ tập trung"}
+          </button>
+        </div>
 
         {/* Progress */}
         <div className="flex items-center gap-3 mb-6">
@@ -399,13 +408,13 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
 
               if (showResult) {
                 if (isCorrectOpt) {
-                  bg = "#d1fae5";
-                  border = "#10b981";
-                  textColor = "#065f46";
+                  bg = "var(--success-bg)";
+                  border = "var(--success)";
+                  textColor = "var(--success-foreground)";
                 } else if (isSelected && !isCorrect) {
-                  bg = "#fee2e2";
-                  border = "#ef4444";
-                  textColor = "#7f1d1d";
+                  bg = "var(--error-bg)";
+                  border = "var(--error)";
+                  textColor = "var(--error-foreground)";
                 }
               } else if (isSelected) {
                 bg = "var(--muted)";
@@ -432,17 +441,17 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
                       height: 28,
                       background:
                         showResult && isCorrectOpt
-                          ? "#10b981"
+                          ? "var(--success)"
                           : showResult && isSelected && !isCorrect
-                            ? "#ef4444"
+                            ? "var(--error)"
                             : "var(--card)",
                       border: `1.5px solid ${border}`,
                     }}
                   >
                     {showResult && isCorrectOpt ? (
-                      <CheckCircle size={14} color="#fff" />
+                      <CheckCircle size={14} color="var(--success-foreground)" />
                     ) : showResult && isSelected && !isCorrect ? (
-                      <XCircle size={14} color="#fff" />
+                      <XCircle size={14} color="var(--error-foreground)" />
                     ) : (
                       <span
                         style={{
@@ -478,34 +487,34 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
           <div
             className="rounded-2xl p-5 mb-4"
             style={{
-              background: isCorrect ? "#d1fae5" : "#fef3c7",
-              border: `1px solid ${isCorrect ? "#6ee7b7" : "#fde68a"}`,
+              background: isCorrect ? "var(--success-bg)" : "var(--warning-bg)",
+              border: `1px solid ${isCorrect ? "var(--success)" : "var(--warning)"}`,
             }}
           >
             <div className="flex items-start gap-3">
               {isCorrect ? (
-                <CheckCircle size={18} color="#10b981" />
+                <CheckCircle size={18} color="var(--success)" />
               ) : (
-                <AlertTriangle size={18} color="#f59e0b" />
+                <AlertTriangle size={18} color="var(--warning)" />
               )}
               <div>
                 <div
                   style={{
                     fontSize: 13,
                     fontWeight: 600,
-                    color: isCorrect ? "#065f46" : "#92400e",
+                    color: isCorrect ? "var(--success-foreground)" : "var(--warning-foreground)",
                     marginBottom: 6,
                   }}
                 >
                   {isCorrect
-                    ? "Chính xác! 🎉"
+                    ? "Chính xác!"
                     : "Chưa đúng. Đáp án đúng là: " +
                     q.options[q.correct_index]}
                 </div>
                 <p
                   style={{
                     fontSize: 13,
-                    color: isCorrect ? "#065f46" : "#92400e",
+                    color: isCorrect ? "var(--success-foreground)" : "var(--warning-foreground)",
                     lineHeight: 1.6,
                   }}
                 >
@@ -546,8 +555,8 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
                   background:
                     answers[i] !== null
                       ? answers[i] === quizSet?.items[i]?.correct_index
-                        ? "#10b981"
-                        : "#ef4444"
+                        ? "var(--success)"
+                        : "var(--error)"
                       : i === current
                         ? "var(--primary)"
                         : "var(--border)",
@@ -563,7 +572,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               background: userAnswer !== null ? "var(--primary)" : "var(--muted)",
               color:
                 userAnswer !== null
-                  ? "#fff"
+                  ? "var(--primary-foreground)"
                   : "var(--muted-foreground)",
               fontSize: 14,
               fontWeight: 500,
@@ -587,15 +596,15 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
       <div
         className="rounded-2xl p-8 text-center mb-6"
         style={{
-          background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)",
+          background: "var(--primary)",
         }}
       >
-        <Trophy size={40} color="#fbbf24" style={{ margin: "0 auto 16px" }} />
+        <Trophy size={40} color="var(--primary-foreground)" style={{ margin: "0 auto 16px" }} />
         <div
           style={{
             fontSize: 48,
             fontWeight: 800,
-            color: "#fff",
+            color: "var(--primary-foreground)",
             lineHeight: 1,
           }}
         >
@@ -604,7 +613,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
         <div
           style={{
             fontSize: 16,
-            color: "rgba(255,255,255,0.8)",
+            color: "var(--primary-foreground)",
             marginTop: 8,
           }}
         >
@@ -613,17 +622,17 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
         <div
           className="inline-block rounded-full px-4 py-2 mt-4"
           style={{
-            background: "rgba(255,255,255,0.2)",
+            background: "var(--primary-foreground)",
             fontSize: 14,
             fontWeight: 600,
-            color: "#fff",
+            color: "var(--primary)",
           }}
         >
           {pct >= 80
-            ? "Xuất sắc! 🏆"
+            ? "Xuất sắc!"
             : pct >= 60
-              ? "Tốt! Cần ôn thêm 💪"
-              : "Cần học thêm 📚"}
+              ? "Tốt! Cần ôn thêm"
+              : "Cần học thêm"}
         </div>
       </div>
 
@@ -633,20 +642,20 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
         {quizSet?.items.map((q, i) => {
           const correct = answers[i] === q.correct_index;
           return (
-            <div key={i} className="rounded-xl p-4" style={{ background: "var(--card)", border: `1.5px solid ${correct ? "#6ee7b7" : "#fca5a5"}` }}>
+            <div key={i} className="rounded-xl p-4" style={{ background: "var(--card)", border: `1.5px solid ${correct ? "var(--success)" : "var(--error)"}` }}>
               <div className="flex items-start gap-3">
-                {correct ? <CheckCircle size={18} color="#10b981" /> : <XCircle size={18} color="#ef4444" />}
+                {correct ? <CheckCircle size={18} color="var(--success)" /> : <XCircle size={18} color="var(--error)" />}
                 <div className="flex-1 min-w-0">
                   <p style={{ fontSize: 13, fontWeight: 500, color: "var(--foreground)", marginBottom: 6 }}>
                     <span style={{ color: "var(--muted-foreground)" }}>Q{i + 1}.</span> {q.question}
                   </p>
                   {!correct && (
-                    <div style={{ fontSize: 12, color: "#10b981" }}>
+                    <div style={{ fontSize: 12, color: "var(--success)" }}>
                       Đáp án đúng: {q.options[q.correct_index]}
                     </div>
                   )}
                   {answers[i] !== null && answers[i] !== q.correct_index && (
-                    <div style={{ fontSize: 12, color: "#ef4444" }}>
+                    <div style={{ fontSize: 12, color: "var(--error)" }}>
                       Bạn chọn: {q.options[answers[i]!]}
                     </div>
                   )}

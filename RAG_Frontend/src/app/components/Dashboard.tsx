@@ -34,7 +34,7 @@ const ACTIVITY_META: Record<
 > = {
   chat: { icon: MessageSquare, color: "var(--primary)", label: "Chat với AI" },
   upload: { icon: Upload, color: "var(--muted-foreground)", label: "Upload tài liệu" },
-  delete: { icon: Trash2, color: "#ef4444", label: "Xóa tài liệu" },
+  delete: { icon: Trash2, color: "var(--error)", label: "Xóa tài liệu" },
   quiz_complete: { icon: CheckCircle, color: "var(--muted-foreground)", label: "Hoàn thành quiz" },
   flashcard_session: { icon: CreditCard, color: "var(--muted-foreground)", label: "Ôn flashcard" },
   summarize: { icon: AlignLeft, color: "var(--foreground)", label: "Tóm tắt tài liệu" },
@@ -112,19 +112,22 @@ export function Dashboard() {
     <div className="p-6 space-y-6">
 
       {!workspaceId && <section className="space-y-3"><h2>Góc học tập gần đây</h2><div className="flex flex-wrap gap-3">{recentWorkspaces.map(w => <Link key={w.id} className="rounded-xl border bg-card px-4 py-3" to={`/workspaces/${w.id}`}>{w.name} · {w.document_count} tài liệu</Link>)}<Link to="/workspaces" className="phase-button">Quản lý góc học tập</Link></div></section>}
+      {stats.recentActivity.length > 0 && <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg">Tiếp tục học tập</h2><p className="mt-1 text-sm text-muted-foreground">{stats.recentActivity[0].detail || "Hoạt động gần nhất của bạn"}</p></div><Link to={workspaceId ? `/workspaces/${workspaceId}/chat` : "/workspaces"} className="phase-button">Tiếp tục</Link></div>
+      </section>}
       {/* Welcome banner */}
       <div
         className="rounded-2xl p-6 flex items-center justify-between overflow-hidden relative"
-        style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 50%, var(--muted-foreground) 100%)" }}
+        style={{ background: "var(--primary)", border: "1px solid var(--primary-hover)" }}
       >
         <div className="relative z-10">
-          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", marginBottom: 4 }}>
-            Chào mừng trở lại 👋
+          <div style={{ fontSize: 13, color: "var(--primary-foreground)", opacity: 0.82, marginBottom: 4 }}>
+            Chào mừng trở lại
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#fff", marginBottom: 8 }}>
+          <h2 style={{ fontSize: 28, fontWeight: 700, color: "var(--primary-foreground)", marginBottom: 8 }}>
             Hôm nay bạn muốn học gì?
           </h2>
-          <p style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginBottom: 16 }}>
+          <p style={{ fontSize: 14, color: "var(--primary-foreground)", opacity: 0.86, marginBottom: 16 }}>
             {documentsList.length > 0
               ? `Bạn có ${documentsList.length} tài liệu trong kho kiến thức. Hãy bắt đầu học nhé!`
               : "Hãy upload tài liệu đầu tiên để bắt đầu hành trình học tập!"}
@@ -133,12 +136,11 @@ export function Dashboard() {
             to={scoped("/chat")}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 transition-all"
             style={{
-              background: "rgba(255,255,255,0.2)",
-              color: "#fff",
+              background: "var(--primary-foreground)",
+              color: "var(--primary)",
               fontSize: 14,
               fontWeight: 500,
-              backdropFilter: "blur(8px)",
-              border: "1px solid rgba(255,255,255,0.3)",
+              border: "1px solid var(--primary-foreground)",
             }}
           >
             <Zap size={15} /> Bắt đầu học <ArrowRight size={14} />
@@ -148,7 +150,7 @@ export function Dashboard() {
           className="hidden md:flex items-center justify-center"
           style={{ opacity: 0.15, position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)" }}
         >
-          <BookOpen size={140} color="#fff" />
+          <BookOpen size={140} color="var(--primary-foreground)" />
         </div>
       </div>
 
@@ -253,7 +255,7 @@ export function Dashboard() {
                 <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ background: "#fff", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                 />
                 <Area type="monotone" dataKey="questions" stroke="var(--primary)" strokeWidth={2} fill="url(#gQ)" name="Câu hỏi" />
                 <Area type="monotone" dataKey="quizzes" stroke="var(--muted-foreground)" strokeWidth={2} fill="url(#gQz)" name="Quiz" />

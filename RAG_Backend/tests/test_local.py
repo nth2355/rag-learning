@@ -67,6 +67,35 @@ class LocalIntegrationTests(unittest.TestCase):
     def setUp(self):
         clear_learning_caches()
 
+    def test_phase3_chat_usage_restart_and_deletion_failure(self):
+        from src.schemas import RetrievedChunk, ChunkMetadata
+        from src.database.models import TurnUsage, ConversationMemory
+        from langchain_core.messages import AIMessage
+        h = self.headers[0]
+        w = self.client.post('/workspaces', headers=h, json={'name': 'Phase 3'}).json()['id']
+        doc = self.upload('phase3.pdf')
+        self.client.post(f'/workspaces/{w}/documents', headers=h, json={'document_ids': [int(doc['document_id'])]})
+        chunk = RetrievedChunk(text='Plants use light.', score=.9, metadata=ChunkMetadata(
+            document_id=doc['document_id'], filename=doc['filename'], source='fixture', page=1, chunk_id='phase3'))
+        with patch('src.rag.retrieve', return_value=[chunk]), patch('src.llm.get_llm') as model, patch.object(settings, 'context_debug', True):
+            model.return_value.invoke.return_value = AIMessage(content='Plants use light [S1]', usage_metadata={'input_tokens': 20, 'output_tokens': 8, 'total_tokens': 28})
+            result = self.client.post('/ask', headers=h, json={'workspace_id': w, 'question': 'Quang hợp là gì?'})
+            self.assertEqual(result.status_code, 200, result.text)
+            payload = result.json(); c = payload['conversation_id']
+            self.assertEqual(payload['usage']['llm_calls'], 1)
+            self.assertEqual(payload['usage']['provider_usage']['total_tokens'], 28)
+            second = self.client.post(f'/conversations/{c}/messages', headers=h, json={'question': 'Vậy nó diễn ra ở đâu?'})
+            self.assertEqual(second.status_code, 200, second.text)
+            self.assertEqual(second.json()['usage']['llm_calls'], 1)
+        with SessionLocal() as db:
+            self.assertIsNotNone(db.query(TurnUsage).filter_by(message_id=payload['message_id']).first())
+            self.assertIsNotNone(db.query(ConversationMemory).filter_by(conversation_id=c).first())
+        self.assertEqual(len(self.client.get(f'/conversations/{c}/messages', headers=h).json()), 4)
+        with patch('src.memory_index.delete_vectors', side_effect=RuntimeError('offline')):
+            self.assertEqual(self.client.delete(f'/conversations/{c}', headers=h).status_code, 503)
+        self.assertEqual(self.client.get(f'/conversations/{c}/messages', headers=h).status_code, 200)
+        self.assertEqual(self.client.delete(f'/conversations/{c}', headers=h).status_code, 200)
+
     def upload(self, name, user=0):
         with patch("src.indexing.build_chunks", side_effect=fake_chunks):
             fixture_bytes = b"%PDF-1.4\nfixture:" + name.encode("utf-8")
@@ -236,7 +265,7 @@ class LocalIntegrationTests(unittest.TestCase):
         self.assertEqual([r["role"] for r in rows], ["user", "assistant"])
         self.assertEqual(rows[1]["citations"][0]["filename"], doc["filename"])
         follow_up = RagAnswer(question="How does it work?", answer="It uses light.")
-        with patch("src.api.answer", return_value=follow_up) as answer:
+        with patch("src.api.answer", return_value=follow_up) as answer, patch("src.context_resolution.invoke_llm", return_value="How does it work?"):
             response = self.client.post(path, headers=h, json={"question": "How does it work?"})
         self.assertEqual(response.status_code, 200, response.text)
         history = answer.call_args.kwargs["conversation_history"]

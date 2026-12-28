@@ -201,69 +201,76 @@ def ask_endpoint(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    try:
-        if req.conversation_id is not None:
-            from .workspaces import owned_conversation
-            conversation = owned_conversation(db, current_user.id, req.conversation_id)
-            if req.workspace_id is not None and req.workspace_id != conversation.workspace_id:
-                raise HTTPException(422, "Hội thoại không thuộc góc học tập hiện tại.")
-            req.workspace_id = conversation.workspace_id
-        req.filters = resolve_request_scope(req, current_user.id, db)
+    from .conversation_memory import memory_lock
+    with memory_lock(current_user.id):
+        try:
+            if req.conversation_id is not None:
+                from .workspaces import owned_conversation
+                conversation = owned_conversation(db, current_user.id, req.conversation_id)
+                if req.workspace_id is not None and req.workspace_id != conversation.workspace_id:
+                    raise HTTPException(422, "Hội thoại không thuộc góc học tập hiện tại.")
+                req.workspace_id = conversation.workspace_id
+            req.filters = resolve_request_scope(req, current_user.id, db)
 
-        conversation_history = []
-        if req.conversation_id is not None:
-            from .database.models import Message
-            rows = db.query(Message).filter(
-                Message.conversation_id == req.conversation_id,
-                Message.user_id == current_user.id,
-            ).order_by(Message.id.desc()).limit(12).all()
-            size = 0
-            for row in reversed(rows):
-                content = row.content[:4000]
-                cost = len(content) + len(row.role) + 2
-                if size + cost > 12000:
-                    break
-                conversation_history.append({"role": row.role, "content": content})
-                size += cost
+            from .context_budget import track_turn
+            from .conversation_memory import prepare_context
+            with track_turn() as metrics:
+                context = None
+                if settings.context_enabled:
+                    context = prepare_context(db, current_user.id, req.workspace_id, req.conversation_id,
+                                              filter_ids(req.filters), req.question)
+                    conversation_history = context.recent
+                else:
+                    conversation_history = []
+                    if req.conversation_id is not None:
+                        from .database.models import Message
+                        rows = db.query(Message).filter(
+                            Message.conversation_id == req.conversation_id,
+                            Message.user_id == current_user.id,
+                        ).order_by(Message.id.desc()).limit(12).all()
+                        size = 0
+                        for row in reversed(rows):
+                            content = row.content[:4000]
+                            cost = len(content) + len(row.role) + 2
+                            if size + cost > 12000:
+                                break
+                            conversation_history.append({"role": row.role, "content": content})
+                            size += cost
+                res = answer(question=req.question, k=req.k, filters=req.filters,
+                             conversation_history=conversation_history, memory_context=context)
+            res.usage = metrics
 
-        res = answer(
-            question=req.question,
-            k=req.k,
-            filters=req.filters,
-            conversation_history=conversation_history,
-        )
+            if req.workspace_id is not None:
+                resolve_request_scope(req, current_user.id, db)
+                from .conversations import persist_answer
+                return persist_answer(db, current_user.id, req, res)
 
-        if req.workspace_id is not None:
-            resolve_request_scope(req, current_user.id, db)
-            from .conversations import persist_answer
-            return persist_answer(db, current_user.id, req, res)
+            # Legacy unassigned history remains accessible.
+            resolved_doc_id = None
+            if req.filters and req.filters.document_id:
+                try:
+                    resolved_doc_id = int(req.filters.document_id)
+                except ValueError:
+                    pass
 
-        # Legacy unassigned history remains accessible.
-        resolved_doc_id = None
-        if req.filters and req.filters.document_id:
-            try:
-                resolved_doc_id = int(req.filters.document_id)
-            except ValueError:
-                pass
+            chat_log = ChatHistory(
+                user_id=current_user.id,
+                document_id=resolved_doc_id,
+                question=req.question,
+                answer=res.answer
+            )
+            db.add(chat_log)
+            db.commit()
 
-        chat_log = ChatHistory(
-            user_id=current_user.id,
-            document_id=resolved_doc_id,
-            question=req.question,
-            answer=res.answer
-        )
-        db.add(chat_log)
-        db.commit()
+            return res
 
-        return res
-
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e)) from e
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=503,
-            detail=str(e)
-        )
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        except RuntimeError as e:
+            raise HTTPException(
+                status_code=503,
+                detail=str(e)
+            )
 
 @app.post("/summarize", response_model=Summary)
 def summarize_endpoint(
@@ -427,7 +434,12 @@ def delete_document_endpoint(
 
 @app.delete("/document-ids/{document_id}")
 def delete_document_by_id(document_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return delete_document("", user_id=current_user.id, db=db, document_id=document_id)
+    try:
+        return delete_document("", user_id=current_user.id, db=db, document_id=document_id)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(503, "Không thể xóa tài liệu. Có thể thử lại.") from exc
 
 class ScoreSubmit(BaseModel):
     answers: list[int | None] = Field(max_length=50)

@@ -17,7 +17,7 @@ export function ExportResults({ result }: { result: ExportResult }) {
       setError(null);
       try { downloadResult(result, format); notify.success("Đã chuẩn bị tệp xuất kết quả."); }
       catch (err) { setError(err instanceof Error ? err.message : "Không thể xuất kết quả."); }
-    }} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm" style={{ background: "var(--primary)", color: "#fff" }}>
+    }} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
       <Download size={15} /> Xuất kết quả
     </button>
 
