@@ -163,8 +163,8 @@ export function Chat() {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
-              <div className="flex items-center justify-center rounded-2xl" style={{ width: 64, height: 64, background: "var(--muted)" }}>
-                <Sparkles size={28} color="var(--ai)" />
+              <div className="flex items-center justify-center rounded-2xl" style={{ width: 64, height: 64, background: "var(--feature-ai-subtle)" }}>
+                <Sparkles size={28} color="var(--feature-ai)" />
               </div>
               <div>
                 <h3 style={{ fontSize: 18, fontWeight: 600, color: "var(--foreground)", marginBottom: 8 }}>Chat với AI</h3>
@@ -178,8 +178,8 @@ export function Chat() {
           {messages.map((msg) => (
             <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "assistant" && (
-                <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "var(--muted)" }}>
-                  <Sparkles size={16} color="var(--ai)" />
+                <div className="flex items-center justify-center rounded-xl shrink-0 mt-1" style={{ width: 32, height: 32, background: "var(--feature-ai-subtle)" }}>
+                  <Sparkles size={16} color="var(--feature-ai)" />
                 </div>
               )}
 
@@ -192,7 +192,7 @@ export function Chat() {
                     border: msg.role === "assistant" ? "1px solid var(--border)" : "none",
                   }}
                 >
-                  <pre style={{ fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0 }}>
+                  <pre style={{ fontSize: msg.role === "assistant" ? 15 : 14, lineHeight: msg.role === "assistant" ? 1.8 : 1.6, whiteSpace: "pre-wrap", fontFamily: "var(--font-sans)", margin: 0 }}>
                     {msg.content}
                   </pre>
                 </div>
@@ -214,7 +214,7 @@ export function Chat() {
                       onClick={() => copyText(msg.id, msg.content)}
                       className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-muted"
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: "var(--muted-foreground)",
                       }}
                     >
@@ -235,7 +235,7 @@ export function Chat() {
                       disabled={loading}
                       className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-muted"
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: "var(--muted-foreground)",
                         cursor: loading ? "not-allowed" : "pointer",
                         opacity: loading ? 0.6 : 1,
@@ -245,7 +245,7 @@ export function Chat() {
                     </button>
                     <span
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: "var(--muted-foreground)",
                         marginLeft: "auto",
                       }}
@@ -257,7 +257,7 @@ export function Chat() {
 
                 {msg.role === "user" && (
                   <div className="flex justify-end mt-1">
-                    <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{formatTime(msg.timestamp)}</span>
+                    <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{formatTime(msg.timestamp)}</span>
                   </div>
                 )}
               </div>
@@ -272,11 +272,11 @@ export function Chat() {
 
           {loading && (
             <div className="flex gap-3 justify-start">
-              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "var(--ai-bg)" }}>
-                <Sparkles size={16} color="var(--ai)" />
+              <div className="flex items-center justify-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "var(--feature-ai-subtle)" }}>
+                <Sparkles size={16} color="var(--feature-ai)" />
               </div>
               <div className="rounded-2xl px-4 py-3 flex items-center gap-2" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
-                <Loader2 size={14} color="var(--primary)" className="animate-spin" />
+                <Loader2 size={14} color="var(--processing)" className="animate-spin" />
                 <span style={{ fontSize: 13, color: "var(--muted-foreground)" }}>Đang suy nghĩ...</span>
               </div>
             </div>
@@ -311,7 +311,7 @@ export function Chat() {
               <Send size={16} color={input.trim() && !loading ? "var(--primary-foreground)" : "var(--muted-foreground)"} />
             </button>
           </div>
-          <div style={{ fontSize: 11, color: "var(--muted-foreground)", textAlign: "center", marginTop: 8 }}>
+          <div style={{ fontSize: 12, color: "var(--muted-foreground)", textAlign: "center", marginTop: 8 }}>
             AI có thể mắc sai sót. Hãy xác minh thông tin từ nguồn gốc tài liệu.
           </div>
         </div>

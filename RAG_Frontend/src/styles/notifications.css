@@ -6,7 +6,7 @@
   --toastify-color-warning: var(--warning);
   --toastify-color-error: var(--error);
   --toastify-font-family: inherit;
-  --toastify-toast-bd-radius: 12px;
+  --toastify-toast-bd-radius: var(--radius-large);
   --toastify-z-index: 10000;
 }
 .Toastify__toast, .Toastify__toast-theme--colored.Toastify__toast { border: 1px solid var(--border); overflow-wrap: anywhere; font-size: 14px; background: var(--card); color: var(--foreground); }

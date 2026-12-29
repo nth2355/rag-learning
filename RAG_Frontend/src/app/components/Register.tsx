@@ -1,8 +1,11 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { registerUser } from "../services/api";
 import { AuthLayout } from "./AuthLayout";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 
 export function Register() {
   const navigate = useNavigate();
@@ -43,50 +46,57 @@ export function Register() {
     <AuthLayout
       title="Tạo Tài Khoản"
       description="Đăng ký tham gia hệ thống quản lý đề thi & RAG"
-      footer={<p className="text-xs text-muted-foreground">Đã có tài khoản? <a href="/login" className="font-medium text-foreground hover:underline">Đăng nhập ngay</a></p>}
+      footer={<p className="text-sm text-muted-foreground">Đã có tài khoản?{" "}<Link to="/login" className="font-medium text-primary-text hover:underline">Đăng nhập ngay</Link></p>}
     >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Họ và tên</label>
-            <input
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="register-name">Họ và tên</Label>
+            <Input
+              id="register-name"
               type="text"
               required
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+              autoComplete="name"
+              className="h-11"
               placeholder="Nguyễn Văn A"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Email trường học</label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="register-email">Email trường học</Label>
+            <Input
+              id="register-email"
               type="email"
               required
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+              autoComplete="email"
+              className="h-11"
               placeholder="name@university.edu.vn"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Mật khẩu (Tối thiểu 6 ký tự)</label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="register-password">Mật khẩu (Tối thiểu 6 ký tự)</Label>
+            <Input
+              id="register-password"
               type="password"
               required
               minLength={6}
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+              autoComplete="new-password"
+              className="h-11"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Vai trò của bạn</label>
+          <div className="space-y-2">
+            <Label htmlFor="register-role">Vai trò của bạn</Label>
             <select
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+              id="register-role"
+              className="h-11 w-full rounded-md border border-input bg-input-background px-3 text-sm text-foreground transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
               value={role}
               onChange={(e) => setRole(e.target.value as "student" | "teacher")}
             >
@@ -95,13 +105,14 @@ export function Register() {
             </select>
           </div>
 
-          <button
+          <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-[var(--primary)] py-2.5 text-sm font-weight-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+            size="lg"
+            className="h-11 w-full"
           >
             {isSubmitting ? "Đang xử lý..." : "Đăng Ký"}
-          </button>
+          </Button>
         </form>
 
     </AuthLayout>

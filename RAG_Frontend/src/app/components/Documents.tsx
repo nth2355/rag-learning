@@ -37,7 +37,7 @@ interface Document extends DocumentInfo {
 
 const statusIcon = {
   ready: <CheckCircle size={14} color="var(--success)" />,
-  processing: <Clock size={14} color="var(--warning)" />,
+  processing: <Clock size={14} color="var(--processing)" />,
   error: <AlertCircle size={14} color="var(--error)" />,
 };
 
@@ -49,7 +49,7 @@ const statusLabel = {
 
 const statusColor = {
   ready: { color: "var(--success)", bg: "var(--success-bg)" },
-  processing: { color: "var(--warning)", bg: "var(--warning-bg)" },
+  processing: { color: "var(--processing)", bg: "var(--processing-bg)" },
   error: { color: "var(--error)", bg: "var(--error-bg)" },
 };
 
@@ -291,7 +291,7 @@ export function Documents() {
         onClick={() => fileRef.current?.click()}
         className="rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer transition-all mb-6"
         style={{
-          border: `2px dashed ${dragging ? "var(--primary)" : "var(--border)"}`,
+          border: `2px dashed ${dragging ? "var(--feature-documents)" : "var(--border)"}`,
           background: dragging ? "var(--muted)" : "var(--card)",
           padding: "36px 24px",
           pointerEvents: uploading || deleting ? "none" : "auto",
@@ -300,9 +300,9 @@ export function Documents() {
       >
         <div
           className="flex items-center justify-center rounded-2xl"
-          style={{ width: 56, height: 56, background: "var(--muted)" }}
+          style={{ width: 56, height: 56, background: "var(--feature-documents-subtle)" }}
         >
-          <CloudUpload size={24} strokeWidth={1.75} color="var(--primary)" />
+          <CloudUpload size={24} strokeWidth={1.75} color="var(--feature-documents)" />
         </div>
         <div className="text-center">
           <div style={{ fontSize: 15, fontWeight: 600, color: "var(--foreground)" }}>
@@ -357,7 +357,7 @@ export function Documents() {
           <button
             disabled={deleting}
             onClick={() => setDocs((prev) => prev.map((d) => ({ ...d, selected: false })))}
-            style={{ fontSize: 13, color: "var(--primary-text)", marginLeft: "auto" }}
+            style={{ fontSize: 13, color: "var(--feature-documents)", marginLeft: "auto" }}
           >
             Bỏ chọn
           </button>
@@ -493,7 +493,7 @@ export function Documents() {
                           className="flex items-center justify-center rounded-lg shrink-0"
                           style={{ width: 34, height: 34, background: "var(--muted)" }}
                         >
-                          <FileText size={16} color="var(--primary)" />
+                          <FileText size={16} color="var(--feature-documents)" />
                         </div>
                         <span
                           style={{
@@ -598,7 +598,7 @@ export function Documents() {
 
       {fileBusy && <p role="status" className="mt-3 text-sm">Đang tải PDF...</p>}
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPreview(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" onClick={() => setPreview(null)}>
           <div role="dialog" aria-modal="true" aria-label={`Xem ${preview.filename}`} className="flex h-[90vh] w-full max-w-6xl flex-col rounded-xl overflow-hidden" style={{ background: "var(--card)" }} onClick={event => event.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 p-3">
               <span className="truncate">{preview.filename}</span>

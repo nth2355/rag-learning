@@ -1,10 +1,15 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { LockKeyhole, Mail } from "lucide-react";
 import { notify } from "../services/notifications";
 import { useNotificationState } from "../hooks/useNotificationState";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { loginUser } from "../services/api";
 import { AuthLayout } from "./AuthLayout";
+import logo from "../../../assets/memora_logo.png";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 
 export function Login() {
   const navigate = useNavigate();
@@ -44,41 +49,65 @@ export function Login() {
   return (
     <AuthLayout
       title="Đăng Nhập"
-      description="Hệ thống số hóa đề thi thông minh & RAG"
-      footer={<p className="text-xs text-muted-foreground">Chưa có tài khoản? <a href="/register" className="font-medium text-foreground hover:underline">Đăng ký vai trò mới</a></p>}
+      description="Chào mừng bạn quay trở lại Mnemora."
+      brand={
+        <>
+          <div className="w-full max-w-lg rounded-xl bg-logo-surface p-4 sm:p-6">
+            <img src={logo} alt="Biểu tượng Mnemora" className="h-auto w-full object-contain" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-2xl font-bold tracking-tight">Mnemora</p>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Học tập thông minh hơn cùng kho tri thức của bạn.
+            </p>
+          </div>
+        </>
+      }
+      footer={<p className="text-sm text-muted-foreground">Chưa có tài khoản?{" "}<Link to="/register" className="font-medium text-primary-text hover:underline">Đăng ký ngay</Link></p>}
     >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Email trường học</label>
-            <input
-              type="email"
-              required
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-              placeholder="name@university.edu.vn"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="login-email">Email trường học</Label>
+            <div className="relative">
+              <Mail aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                className="h-11 pl-10"
+                placeholder="name@university.edu.vn"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-weight-medium">Mật khẩu</label>
-            <input
-              type="password"
-              required
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+          <div className="space-y-2">
+            <Label htmlFor="login-password">Mật khẩu</Label>
+            <div className="relative">
+              <LockKeyhole aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="h-11 pl-10"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
           </div>
 
-          <button
+          <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-[var(--primary)] py-2.5 text-sm font-weight-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+            size="lg"
+            className="h-11 w-full"
           >
             {isSubmitting ? "Đang xác thực..." : "Đăng Nhập"}
-          </button>
+          </Button>
         </form>
 
     </AuthLayout>

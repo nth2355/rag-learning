@@ -49,7 +49,7 @@ function StructuredSummary({ text }: { text: string }) {
         if (line.startsWith("- ")) {
           return (
             <div key={index} className="flex items-start gap-3">
-              <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-ai" />
+              <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-feature-summary" />
               <span className="break-words">{line.slice(2)}</span>
             </div>
           );
@@ -61,7 +61,7 @@ function StructuredSummary({ text }: { text: string }) {
         );
         if (isHeading) {
           return (
-            <h4 key={index} className="pt-2 text-[13px] font-semibold uppercase tracking-wide">
+            <h4 key={index} className="pt-2 text-[13px] font-semibold">
               {line.replace(/:$/, "")}
             </h4>
           );
@@ -139,7 +139,7 @@ export function Summarize() {
               color: "var(--foreground)",
             }}
           >
-            <FileText size={15} color="var(--primary)" /> Chọn tài liệu
+            <FileText size={15} color="var(--feature-documents)" /> Chọn tài liệu
           </h3>
           <DocumentScope />
         </div>
@@ -193,7 +193,7 @@ export function Summarize() {
                 </div>
                 <span
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "var(--muted-foreground)",
                   }}
                 >
@@ -226,9 +226,9 @@ export function Summarize() {
                 className="rounded-full px-3 py-1.5 transition-all"
                 style={{
                   fontSize: 12,
-                  background: focus === f ? "var(--primary)" : "var(--muted)",
-                  color: focus === f ? "var(--primary-foreground)" : "var(--foreground)",
-                  border: `1px solid ${focus === f ? "var(--primary)" : "var(--border)"
+                  background: focus === f ? "var(--feature-summary-subtle)" : "var(--muted)",
+                  color: "var(--foreground)",
+                  border: `1px solid ${focus === f ? "var(--feature-summary)" : "var(--border)"
                     }`,
                   fontWeight: focus === f ? 500 : 400,
                 }}
@@ -305,9 +305,9 @@ export function Summarize() {
           <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
             <div
               className="flex items-center justify-center rounded-2xl"
-              style={{ width: 64, height: 64, background: "var(--ai-bg)" }}
+              style={{ width: 64, height: 64, background: "var(--feature-summary-subtle)" }}
             >
-              <FileText size={28} strokeWidth={1.75} color="var(--ai)" />
+              <FileText size={28} strokeWidth={1.75} color="var(--feature-summary)" />
             </div>
             <div>
               <h3
@@ -335,7 +335,7 @@ export function Summarize() {
             >
               <Loader2
                 size={28}
-                color="var(--primary)"
+                color="var(--processing)"
                 className="animate-spin"
               />
             </div>
@@ -408,7 +408,7 @@ export function Summarize() {
                   paddingBottom: 12,
                 }}
               >
-                <BookMarked size={16} color="var(--primary)" />
+                <BookMarked size={16} color="var(--feature-summary)" />
                 <span
                   style={{
                     fontSize: 14,
@@ -421,7 +421,7 @@ export function Summarize() {
                 <span
                   className="ml-auto rounded-full px-2 py-0.5"
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     background: "var(--muted)",
                     color: "var(--foreground)",
                   }}
@@ -465,7 +465,7 @@ export function Summarize() {
                     >
                       <span
                         style={{
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: 700,
                           color: "var(--success)",
                         }}

@@ -175,10 +175,10 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
             style={{
               width: 64,
               height: 64,
-              background: "var(--warning-bg)",
+              background: "var(--feature-quiz-subtle)",
             }}
           >
-            <ClipboardList size={28} strokeWidth={1.75} color="var(--warning)" />
+            <ClipboardList size={28} strokeWidth={1.75} color="var(--feature-quiz)" />
           </div>
           <h2
             style={{
@@ -259,8 +259,8 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               style={{ accentColor: "var(--primary)" }}
             />
             <div className="flex justify-between mt-1">
-              <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>3</span>
-              <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>20</span>
+              <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>3</span>
+              <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>20</span>
             </div>
           </div>
 
@@ -357,7 +357,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${((current + 1) / quizSet.items.length) * 100}%`,
-                background: "var(--primary)",
+                background: "var(--feature-progress)",
               }}
             />
           </div>
@@ -417,8 +417,8 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
                   textColor = "var(--error-foreground)";
                 }
               } else if (isSelected) {
-                bg = "var(--muted)";
-                border = "var(--primary)";
+                bg = "var(--feature-quiz-subtle)";
+                border = "var(--feature-quiz)";
                 textColor = "var(--foreground)";
               }
 
@@ -558,7 +558,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
                         ? "var(--success)"
                         : "var(--error)"
                       : i === current
-                        ? "var(--primary)"
+                        ? "var(--feature-quiz)"
                         : "var(--border)",
                 }}
               />
@@ -596,15 +596,16 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
       <div
         className="rounded-2xl p-8 text-center mb-6"
         style={{
-          background: "var(--primary)",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
         }}
       >
-        <Trophy size={40} color="var(--primary-foreground)" style={{ margin: "0 auto 16px" }} />
+      <Trophy size={40} color="var(--feature-progress)" style={{ margin: "0 auto 16px" }} />
         <div
           style={{
-            fontSize: 48,
-            fontWeight: 800,
-            color: "var(--primary-foreground)",
+            fontSize: 32,
+            fontWeight: 600,
+            color: getScoreColor(),
             lineHeight: 1,
           }}
         >
@@ -613,7 +614,7 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
         <div
           style={{
             fontSize: 16,
-            color: "var(--primary-foreground)",
+            color: "var(--muted-foreground)",
             marginTop: 8,
           }}
         >
@@ -622,10 +623,10 @@ export function Quiz({ savedSet }: { savedSet?: QuizSet } = {}) {
         <div
           className="inline-block rounded-full px-4 py-2 mt-4"
           style={{
-            background: "var(--primary-foreground)",
+            background: "var(--muted)",
             fontSize: 14,
             fontWeight: 600,
-            color: "var(--primary-text)",
+            color: "var(--foreground)",
           }}
         >
           {pct >= 80

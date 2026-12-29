@@ -38,7 +38,7 @@ function WorkspaceScope({ id }: { id: number }) {
     selectedDoc, setSelectedDoc: name => setSelected(name === "Tất cả tài liệu" ? [] : ready.filter(d => d.filename === name).map(d => Number(d.document_id))),
     selectedDocumentIds: selected, setSelectedDocumentIds: setSelected, refreshDocuments, stats, refreshStats, chatHistory, setChatHistory }}>
     <div className="border-b bg-card px-4 sm:px-6 pt-4">
-      <div className="flex items-start gap-3 pb-3 min-w-0"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ai-bg text-primary-text"><FolderOpen size={20} strokeWidth={1.75} /></div><div className="min-w-0"><h2 className="break-words text-xl">{workspace.name}</h2>{workspace.description && <p className="mt-1 text-sm text-muted-foreground break-words">{workspace.description}</p>}</div></div>
+      <div className="flex items-start gap-3 pb-3 min-w-0"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-feature-workspaces-subtle text-feature-workspaces"><FolderOpen size={20} strokeWidth={1.75} /></div><div className="min-w-0"><h2 className="break-words text-xl">{workspace.name}</h2>{workspace.description && <p className="mt-1 text-sm text-muted-foreground break-words">{workspace.description}</p>}</div></div>
       <nav className="flex gap-1 overflow-x-auto" aria-label="Chức năng góc học tập">{([
         ["", "Tổng quan", LayoutDashboard],
         ["documents", "Tài liệu", FileText],
@@ -47,7 +47,7 @@ function WorkspaceScope({ id }: { id: number }) {
         ["quiz", "Quiz", ClipboardList],
         ["flashcards", "Flashcard", Layers],
         ["history", "Lịch sử", History],
-      ] as [string, string, ElementType][]).map(([path, name, Icon]) => <NavLink key={String(path)} end to={`/workspaces/${id}${path ? `/${String(path)}` : ""}`} className={({ isActive }) => `flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm transition-colors duration-150 ${isActive ? "border-primary text-primary-text" : "border-transparent text-muted-foreground hover:text-foreground"}`}><Icon size={16} strokeWidth={1.75} />{name}</NavLink>)}</nav>
+      ] as [string, string, ElementType][]).map(([path, name, Icon]) => <NavLink key={String(path)} end to={`/workspaces/${id}${path ? `/${String(path)}` : ""}`} className={({ isActive }) => `flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm transition-colors duration-150 ${isActive ? "border-feature-workspaces font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}><Icon size={16} strokeWidth={1.75} />{name}</NavLink>)}</nav>
 
     </div><Outlet key={location.pathname} />
   </AppContext.Provider>;

@@ -145,9 +145,9 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
         <div className="text-center mb-8">
           <div
             className="flex items-center justify-center mx-auto mb-4 rounded-2xl"
-            style={{ width: 64, height: 64, background: "var(--muted)" }}
+            style={{ width: 64, height: 64, background: "var(--feature-flashcards-subtle)" }}
           >
-            <Layers size={28} strokeWidth={1.75} color="var(--primary)" />
+            <Layers size={28} strokeWidth={1.75} color="var(--feature-flashcards)" />
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 700, color: "var(--foreground)", marginBottom: 8 }}>Tạo Flashcard</h2>
           <p style={{ fontSize: 14, color: "var(--muted-foreground)" }}>Ôn tập chủ động với flashcard được tạo từ tài liệu</p>
@@ -164,10 +164,10 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
               <label style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)" }}>Số thẻ</label>
               <span className="rounded-full px-3 py-1" style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-text)", background: "var(--muted)" }}>{numCards}</span>
             </div>
-            <input type="range" min={5} max={30} value={numCards} onChange={(e) => setNumCards(Number(e.target.value))} className="w-full" style={{ accentColor: "var(--primary)" }} />
+            <input type="range" min={5} max={30} value={numCards} onChange={(e) => setNumCards(Number(e.target.value))} className="w-full" style={{ accentColor: "var(--feature-flashcards)" }} />
             <div className="flex justify-between mt-1">
-              <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>5</span>
-              <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>30</span>
+              <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>5</span>
+              <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>30</span>
             </div>
           </div>
 
@@ -201,7 +201,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             <span style={{ fontSize: 13, color: "var(--success)", fontWeight: 600 }}>{knowCount} Đã biết</span>
           </div>
           <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: "var(--muted)" }}>
-            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(progress / cards.length) * 100}%`, background: "var(--primary)" }} />
+            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(progress / cards.length) * 100}%`, background: "var(--feature-progress)" }} />
           </div>
           <div className="flex items-center gap-1.5">
             <XCircle size={14} color="var(--error)" />
@@ -230,7 +230,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
               className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-8"
               style={{ background: "var(--card)", border: "1px solid var(--border)", backfaceVisibility: "hidden" }}
             >
-              <span className="rounded-full px-3 py-1 mb-4" style={{ fontSize: 11, ...topic, fontWeight: 600 }}>{card.topic}</span>
+              <span className="rounded-full px-3 py-1 mb-4" style={{ fontSize: 12, ...topic, fontWeight: 600 }}>{card.topic}</span>
               <p style={{ fontSize: 18, fontWeight: 600, color: "var(--foreground)", textAlign: "center", lineHeight: 1.5 }}>{card.front}</p>
               {showHint && (
                 <div className="mt-4 rounded-xl px-4 py-2" style={{ background: "var(--warning-bg)", border: "1px solid var(--warning)" }}>
@@ -246,10 +246,10 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
             {/* Back */}
             <div
               className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-8"
-              style={{ background: "var(--primary)", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+              style={{ background: "var(--card)", border: "1px solid var(--border)", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
             >
-              <BookOpen size={20} color="var(--primary-foreground)" style={{ marginBottom: 16 }} />
-              <p style={{ fontSize: 15, color: "var(--primary-foreground)", textAlign: "center", lineHeight: 1.7 }}>{card.back}</p>
+              <BookOpen size={20} color="var(--feature-flashcards)" style={{ marginBottom: 16 }} />
+              <p style={{ fontSize: 15, color: "var(--foreground)", textAlign: "center", lineHeight: 1.8 }}>{card.back}</p>
             </div>
           </motion.div>
         </div>
@@ -293,7 +293,7 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
               className="rounded-full transition-all"
               style={{
                 width: 8, height: 8,
-                background: statuses[i] === "know" ? "var(--success)" : statuses[i] === "review" ? "var(--error)" : i === current ? "var(--primary)" : "var(--border)",
+                background: statuses[i] === "know" ? "var(--success)" : statuses[i] === "review" ? "var(--error)" : i === current ? "var(--feature-flashcards)" : "var(--border)",
               }}
             />
           ))}
@@ -306,18 +306,18 @@ export function Flashcards({ savedSet }: { savedSet?: FlashcardSet } = {}) {
   const masteredPct = Math.round((knowCount / cards.length) * 100);
   return (
     <div className="p-6 max-w-xl mx-auto pt-8">
-      <div className="rounded-2xl p-8 text-center mb-6" style={{ background: "var(--primary)" }}>
-        <Trophy size={40} color="var(--primary-foreground)" style={{ margin: "0 auto 16px" }} />
-        <div style={{ fontSize: 48, fontWeight: 800, color: "var(--primary-foreground)", lineHeight: 1 }}>{masteredPct}%</div>
-        <div style={{ fontSize: 16, color: "var(--primary-foreground)", marginTop: 8 }}>Đã nắm vững</div>
+      <div className="rounded-xl border p-8 text-center mb-6" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+        <Trophy size={40} color="var(--feature-progress)" style={{ margin: "0 auto 16px" }} />
+        <div style={{ fontSize: 32, fontWeight: 600, color: "var(--foreground)", lineHeight: 1 }}>{masteredPct}%</div>
+        <div style={{ fontSize: 16, color: "var(--muted-foreground)", marginTop: 8 }}>Đã nắm vững</div>
         <div className="flex justify-center gap-6 mt-6">
           <div className="text-center">
-            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--primary-foreground)" }}>{knowCount}</div>
-            <div style={{ fontSize: 12, color: "var(--primary-foreground)" }}>Đã biết</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: "var(--foreground)" }}>{knowCount}</div>
+            <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Đã biết</div>
           </div>
           <div className="text-center">
-            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--primary-foreground)" }}>{reviewCount}</div>
-            <div style={{ fontSize: 12, color: "var(--primary-foreground)" }}>Cần ôn thêm</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: "var(--foreground)" }}>{reviewCount}</div>
+            <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Cần ôn thêm</div>
           </div>
         </div>
       </div>

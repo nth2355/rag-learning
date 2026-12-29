@@ -32,20 +32,20 @@ const ACTIVITY_META: Record<
   ActivityType,
   { icon: React.ElementType; color: string; label: string }
 > = {
-  chat: { icon: MessageSquare, color: "var(--primary-text)", label: "Chat với AI" },
-  upload: { icon: Upload, color: "var(--muted-foreground)", label: "Upload tài liệu" },
+  chat: { icon: MessageSquare, color: "var(--feature-ai)", label: "Chat với AI" },
+  upload: { icon: Upload, color: "var(--feature-documents)", label: "Upload tài liệu" },
   delete: { icon: Trash2, color: "var(--error)", label: "Xóa tài liệu" },
-  quiz_complete: { icon: CheckCircle, color: "var(--muted-foreground)", label: "Hoàn thành quiz" },
-  flashcard_session: { icon: CreditCard, color: "var(--muted-foreground)", label: "Ôn flashcard" },
-  summarize: { icon: AlignLeft, color: "var(--foreground)", label: "Tóm tắt tài liệu" },
+  quiz_complete: { icon: CheckCircle, color: "var(--feature-quiz)", label: "Hoàn thành quiz" },
+  flashcard_session: { icon: CreditCard, color: "var(--feature-flashcards)", label: "Ôn flashcard" },
+  summarize: { icon: AlignLeft, color: "var(--feature-summary)", label: "Tóm tắt tài liệu" },
 };
 
 const quickActions = [
-  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "var(--primary-text)" },
-  { to: "/chat", label: "Chat với AI", desc: "Hỏi đáp về tài liệu", icon: MessageSquare, color: "var(--muted-foreground)" },
-  { to: "/summarize", label: "Tóm tắt", desc: "Tạo tóm tắt nhanh", icon: AlignLeft, color: "var(--muted-foreground)" },
-  { to: "/quiz", label: "Tạo quiz", desc: "Kiểm tra kiến thức", icon: HelpCircle, color: "var(--muted-foreground)" },
-  { to: "/flashcards", label: "Flashcard", desc: "Ôn tập chủ động", icon: CreditCard, color: "var(--foreground)" },
+  { to: "/documents", label: "Upload tài liệu", desc: "Thêm PDF vào kho kiến thức", icon: FileText, color: "var(--feature-documents)", bg: "var(--feature-documents-subtle)" },
+  { to: "/chat", label: "Chat với AI", desc: "Hỏi đáp về tài liệu", icon: MessageSquare, color: "var(--feature-ai)", bg: "var(--feature-ai-subtle)" },
+  { to: "/summarize", label: "Tóm tắt", desc: "Tạo tóm tắt nhanh", icon: AlignLeft, color: "var(--feature-summary)", bg: "var(--feature-summary-subtle)" },
+  { to: "/quiz", label: "Tạo quiz", desc: "Kiểm tra kiến thức", icon: HelpCircle, color: "var(--feature-quiz)", bg: "var(--feature-quiz-subtle)" },
+  { to: "/flashcards", label: "Flashcard", desc: "Ôn tập chủ động", icon: CreditCard, color: "var(--feature-flashcards)", bg: "var(--feature-flashcards-subtle)" },
 ];
 
 function useStatCards(
@@ -59,29 +59,29 @@ function useStatCards(
       label: "Tài liệu đã upload",
       value: docsCount,
       icon: FileText,
-      color: "var(--primary-text)",
-      bg: "var(--muted)",
+      color: "var(--feature-documents)",
+      bg: "var(--feature-documents-subtle)",
     },
     {
       label: "Câu hỏi đã hỏi",
       value: totalQuestions,
       icon: MessageSquare,
-      color: "var(--muted-foreground)",
-      bg: "var(--muted)",
+      color: "var(--feature-ai)",
+      bg: "var(--feature-ai-subtle)",
     },
     {
       label: "Bài quiz hoàn thành",
       value: totalQuizzes,
       icon: HelpCircle,
-      color: "var(--muted-foreground)",
-      bg: "var(--muted)",
+      color: "var(--feature-quiz)",
+      bg: "var(--feature-quiz-subtle)",
     },
     {
       label: "Flashcard ôn tập",
       value: totalFlashcards,
       icon: CreditCard,
-      color: "var(--muted-foreground)",
-      bg: "var(--muted)",
+      color: "var(--feature-flashcards)",
+      bg: "var(--feature-flashcards-subtle)",
     },
   ];
 }
@@ -100,8 +100,8 @@ export function Dashboard() {
     stats.totalFlashcards,
   );
 
-  statCards.push({ label: "Cuộc hội thoại", value: stats.totalConversations || 0, icon: MessageSquare, color: "var(--primary-text)", bg: "var(--muted)" });
-  if (!workspaceId) statCards.push({ label: "Góc học tập", value: stats.totalWorkspaces || 0, icon: BookOpen, color: "var(--primary-text)", bg: "var(--muted)" });
+  statCards.push({ label: "Cuộc hội thoại", value: stats.totalConversations || 0, icon: MessageSquare, color: "var(--feature-ai)", bg: "var(--feature-ai-subtle)" });
+  if (!workspaceId) statCards.push({ label: "Góc học tập", value: stats.totalWorkspaces || 0, icon: BookOpen, color: "var(--feature-workspaces)", bg: "var(--feature-workspaces-subtle)" });
   // 5 most recent documents from the backend list
   const recentDocs = documentsList.slice(0, 5);
 
@@ -117,17 +117,17 @@ export function Dashboard() {
       </section>}
       {/* Welcome banner */}
       <div
-        className="rounded-2xl p-6 flex items-center justify-between overflow-hidden relative"
-        style={{ background: "var(--primary)", border: "1px solid var(--primary-hover)" }}
+        className="rounded-xl p-6 flex items-center justify-between overflow-hidden relative"
+        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div className="relative z-10">
-          <div style={{ fontSize: 13, color: "var(--primary-foreground)", opacity: 1, marginBottom: 4 }}>
+          <div style={{ fontSize: 13, color: "var(--muted-foreground)", marginBottom: 4 }}>
             Chào mừng trở lại
           </div>
-          <h2 style={{ fontSize: 28, fontWeight: 700, color: "var(--primary-foreground)", marginBottom: 8 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, color: "var(--foreground)", marginBottom: 8 }}>
             Hôm nay bạn muốn học gì?
           </h2>
-          <p style={{ fontSize: 14, color: "var(--primary-foreground)", opacity: 1, marginBottom: 16 }}>
+          <p style={{ fontSize: 14, color: "var(--muted-foreground)", marginBottom: 16 }}>
             {documentsList.length > 0
               ? `Bạn có ${documentsList.length} tài liệu trong kho kiến thức. Hãy bắt đầu học nhé!`
               : "Hãy upload tài liệu đầu tiên để bắt đầu hành trình học tập!"}
@@ -136,11 +136,11 @@ export function Dashboard() {
             to={scoped("/chat")}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 transition-all"
             style={{
-              background: "var(--primary-foreground)",
-              color: "var(--primary-text)",
+              background: "var(--primary)",
+              color: "var(--primary-foreground)",
               fontSize: 14,
               fontWeight: 500,
-              border: "1px solid var(--primary-foreground)",
+              border: "1px solid var(--primary)",
             }}
           >
             <Zap size={15} /> Bắt đầu học <ArrowRight size={14} />
@@ -148,9 +148,9 @@ export function Dashboard() {
         </div>
         <div
           className="hidden md:flex items-center justify-center"
-          style={{ opacity: 0.15, position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)" }}
+          style={{ opacity: 0.08, position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)" }}
         >
-          <BookOpen size={140} color="var(--primary-foreground)" />
+          <BookOpen size={140} color="var(--muted-foreground)" />
         </div>
       </div>
 
@@ -193,17 +193,17 @@ export function Dashboard() {
             <Link
               key={a.to}
               to={scoped(a.to)}
-              className="flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-all hover:shadow-md group"
+              className="group flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center transition-colors duration-150 hover:border-muted-foreground"
               style={{ background: "var(--card)", border: "1px solid var(--border)" }}
             >
               <div
                 className="flex items-center justify-center rounded-xl transition-transform group-hover:scale-110"
-                style={{ width: 44, height: 44, background: "var(--muted)" }}
+                style={{ width: 44, height: 44, background: a.bg }}
               >
                 <a.icon size={20} color={a.color} />
               </div>
               <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>{a.label}</div>
-              <div style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{a.desc}</div>
+              <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{a.desc}</div>
             </Link>
           ))}
         </div>
@@ -222,11 +222,11 @@ export function Dashboard() {
             </h3>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5">
-                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--primary)" }} />
+                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--feature-ai)" }} />
                 <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Câu hỏi</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--muted-foreground)" }} />
+                <div className="rounded-full" style={{ width: 8, height: 8, background: "var(--feature-quiz)" }} />
                 <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Quiz</span>
               </div>
             </div>
@@ -242,13 +242,13 @@ export function Dashboard() {
           ) : (
             <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={stats.chartData} margin={{ top: 5, right: 0, bottom: 0, left: -20 }}>
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                 />
-                <Area type="monotone" dataKey="questions" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.12} name="Câu hỏi" />
-                <Area type="monotone" dataKey="quizzes" stroke="var(--muted-foreground)" strokeWidth={2} fill="var(--muted-foreground)" fillOpacity={0.08} name="Quiz" />
+                <Area type="monotone" dataKey="questions" stroke="var(--feature-ai)" strokeWidth={2} fill="var(--feature-ai)" fillOpacity={0.12} name="Câu hỏi" />
+                <Area type="monotone" dataKey="quizzes" stroke="var(--feature-quiz)" strokeWidth={2} fill="var(--feature-quiz)" fillOpacity={0.08} name="Quiz" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -294,7 +294,7 @@ export function Dashboard() {
                       </div>
                       <div
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           color: "var(--muted-foreground)",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -303,7 +303,7 @@ export function Dashboard() {
                       >
                         {a.detail}
                       </div>
-                      <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 1 }}>
+                      <div style={{ fontSize: 12, color: "var(--muted-foreground)", marginTop: 1 }}>
                         {formatRelativeTime(a.timestamp)}
                       </div>
                     </div>
@@ -354,7 +354,7 @@ export function Dashboard() {
                   className="flex items-center justify-center rounded-lg shrink-0"
                   style={{ width: 36, height: 36, background: "var(--muted)" }}
                 >
-                  <FileText size={16} color="var(--primary)" />
+                  <FileText size={16} color="var(--feature-documents)" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div
@@ -369,13 +369,13 @@ export function Dashboard() {
                   >
                     {d.filename}
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--muted-foreground)" }}>
+                  <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
                     {d.size_bytes ? `${(d.size_bytes / 1024).toFixed(0)} KB` : "Đã index"}
                   </div>
                 </div>
                 <span
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "var(--muted-foreground)",
                     background: "var(--muted)",
                     padding: "2px 8px",
